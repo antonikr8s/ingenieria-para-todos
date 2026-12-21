@@ -1,0 +1,121 @@
+{
+  "capitulos": [
+    {
+      "id": "1",
+      "titulo": "Ecuaciones Lineales",
+      "descripcion": "Resolución de sistemas mediante eliminación.",
+      "subtemas": [
+        {
+          "numero": "1.1",
+          "titulo": "Sistemas de Ecuaciones Lineales",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": "https://drive.google.com/file/d/1gGaA_vMX70qfjvX8MK5OlV1TTf5h7Hft/view?usp=sharing"
+        },
+        {
+          "numero": "1.2",
+          "titulo": "Reducción por filas y formas escalonadas",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": "https://drive.google.com/file/d/1h_8RKL9XxYg7iLQnVBDMlPS03yTxr53q/view?usp=sharing"
+        },
+        {
+          "numero": "1.3",
+          "titulo": "Ecuaciones vectoriales",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": "https://drive.google.com/file/d/1tLxvvQ1dr3kH0OFzXLHW3_zCnqH-BS4g/view?usp=sharing"
+        },
+        {
+          "numero": "1.4",
+          "titulo": "Ecuación matricial Ax=b",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": ""
+        },
+        {
+          "numero": "1.5",
+          "titulo": "Conjuntos solución de sistemas lineales ",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": ""
+        },
+        {
+          "numero": "1.6",
+          "titulo": "Aplicaciones de sistemas lineales",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": ""
+        },
+        {
+          "numero": "1.7",
+          "titulo": "Independencia lineal",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": ""
+        },
+        {
+          "numero": "1.8",
+          "titulo": "Introducción a las transformaciones lineales ",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": ""
+        },
+        {
+          "numero": "1.9",
+          "titulo": "Matriz de una transformación lineal ",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": ""
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "titulo": "Álgebra de matrices",
+      "descripcion": "agregar descripcion agregar descripcion agregar descripcion agregar descripcion ",
+      "subtemas": [
+        {
+          "numero": "2.1",
+          "titulo": "Operaciones de matrices",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": ""
+        },
+        {
+          "numero": "2.2",
+          "titulo": "La inversa de una matriz ",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": ""
+        },
+        {
+          "numero": "2.3",
+          "titulo": "Caracterizaciones de matrices invertibles",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": ""
+        },
+        {
+          "numero": "2.8",
+          "titulo": "Subespacios de Rn",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": ""
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "titulo": "Determinantes ",
+      "descripcion": "nose nose nose nose",
+      "subtemas": [
+        {
+          "numero": "3.1",
+          "titulo": "Introducción a los determinantes ",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": ""
+        },
+        {
+          "numero": "3.2",
+          "titulo": "Propiedades de los determinantes ",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": ""
+        },
+        {
+          "numero": "3.3",
+          "titulo": "Regla de Cramer, volumen y transformaciones lineales ",
+          "youtubeUrl": "https://www.youtube.com/@IngenieriaParaTodosOficial",
+          "pdfUrl": ""
+        }
+      ]
+    }
+  ]
+}

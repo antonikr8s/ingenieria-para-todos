@@ -2,6 +2,10 @@
   "name": "ingenieria-para-todos",
   "version": "0.0.0",
   "scripts": {
+    "contenido:exportar": "node scripts/contenido.mjs exportar",
+    "contenido:revisar": "node scripts/contenido.mjs revisar",
+    "contenido:cargar": "node scripts/contenido.mjs cargar",
+    "test:scripts": "node --test scripts/contenido-lib.test.mjs",
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",

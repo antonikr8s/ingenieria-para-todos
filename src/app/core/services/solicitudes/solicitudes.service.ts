@@ -73,7 +73,7 @@ export class SolicitudesService {
    */
   async crearSolicitud(solicitud: Partial<Solicitud>) {
     const uid = solicitud.uid_estudiante;
-    if (!uid) throw new Error('Falta la identidad del estudiante.');
+    if (!uid) throw new Error('Falta la identidad del estudiante');
 
     const solicitudRef = doc(this.peticionesRef);
     const limiteRef = this.limiteRef(uid);

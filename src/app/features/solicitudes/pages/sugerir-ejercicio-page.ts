@@ -197,7 +197,7 @@ export class SugerirEjercicioPage implements OnInit, OnDestroy {
       // La foto es obligatoria: si no se sube a Cloudinary, la solicitud no se guarda.
       const imagenUrl = await this.cloudinaryService.subirImagen(this.archivoSeleccionado);
       if (!imagenUrl) {
-        throw new Error('No se pudo cargar la imagen.');
+        throw new Error('No se pudo cargar la imagen');
       }
 
       const datosSolicitud = {
@@ -241,7 +241,7 @@ export class SugerirEjercicioPage implements OnInit, OnDestroy {
         this.fechaDisponible.set(fecha ?? null);
         this.errorEnvio.set('Ya enviaste una solicitud hace menos de 14 días. Revisa la fecha de tu próxima solicitud');
       } else {
-        this.errorEnvio.set(error instanceof Error && error.message === 'No se pudo cargar la imagen.'
+        this.errorEnvio.set(error instanceof Error && error.message === 'No se pudo cargar la imagen'
           ? 'No se pudo subir la foto. Revisa tu conexión e inténtalo de nuevo'
           : 'No se pudo guardar tu solicitud. Inténtalo de nuevo');
       }
