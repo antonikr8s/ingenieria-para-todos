@@ -42,6 +42,12 @@ export const routes: Routes = [
     title: 'Sugerir Ejercicio | Ingeniería para Todos'
   },
   {
+    path: 'solicitud/:id',
+    loadComponent: () => import('./features/solicitudes/pages/ver-solicitud-page').then(m => m.VerSolicitudPage),
+    canActivate: [authGuard],
+    title: 'Solicitud | Ingeniería para Todos'
+  },
+  {
     path: 'mis-solicitudes',
     loadComponent: () => import('./features/solicitudes/pages/mis-solicitudes-page').then(m => m.MisSolicitudesPage),
     canActivate: [authGuard],

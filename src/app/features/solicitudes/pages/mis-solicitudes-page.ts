@@ -9,7 +9,6 @@ import { Banner } from '../../../shared/components/banner/banner';
 import { Icono } from '../../../shared/components/icono/icono';
 import { Ilustracion } from '../../../shared/components/ilustracion/ilustracion';
 import { VisorFoto } from '../../../shared/components/solicitud/visor-foto';
-import { HojaSolicitud } from '../../../shared/components/solicitud/hoja-solicitud';
 import { aFecha, codigoSolicitud, ENLACE_VALIDO } from '../../../shared/components/solicitud/solicitud-util';
 
 type Filtro = 'Todas' | 'Pendiente' | 'Respondida';
@@ -17,7 +16,7 @@ type Filtro = 'Todas' | 'Pendiente' | 'Respondida';
 @Component({
   selector: 'app-mis-solicitudes-page',
   standalone: true,
-  imports: [DatePipe, RouterLink, Banner, Icono, Ilustracion, VisorFoto, HojaSolicitud],
+  imports: [DatePipe, RouterLink, Banner, Icono, Ilustracion, VisorFoto],
   templateUrl: './mis-solicitudes-page.html',
 })
 export class MisSolicitudesPage implements OnInit {
@@ -34,8 +33,6 @@ export class MisSolicitudesPage implements OnInit {
 
   /** Foto abierta en el visor */
   foto = signal<{ src: string; titulo: string } | null>(null);
-  /** Solicitud abierta en la hoja «Ver todo» */
-  hoja = signal<Solicitud | null>(null);
 
   readonly filtros: Filtro[] = ['Todas', 'Pendiente', 'Respondida'];
   readonly nombreCapitulo = nombreCapitulo;

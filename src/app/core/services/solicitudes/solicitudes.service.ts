@@ -108,6 +108,12 @@ export class SolicitudesService {
   /**
    * 3. Obtiene todas las solicitudes de un estudiante, ordenadas de más reciente a más antigua
    */
+  /** Una solicitud por su id (las reglas solo la dejan leer a su estudiante y al tutor) */
+  async obtenerSolicitud(id: string): Promise<Solicitud | null> {
+    const snapshot = await getDoc(doc(this.firestore, 'peticiones', id));
+    return snapshot.exists() ? ({ id: snapshot.id, ...snapshot.data() } as Solicitud) : null;
+  }
+
   async obtenerMisSolicitudes(uidEstudiante: string): Promise<Solicitud[]> {
     const q = query(
       this.peticionesRef,

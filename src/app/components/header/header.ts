@@ -1,5 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { Auth } from '../../core/services/auth/auth';
 import { NotificacionesService } from '../../core/services/notificaciones/notificaciones.service';
 import { MenuLateralService } from '../../core/services/ui/menu-lateral.service';
@@ -16,6 +18,15 @@ export class Header {
   auth = inject(Auth);
   menu = inject(MenuLateralService);
   private notificaciones = inject(NotificacionesService);
+  private router = inject(Router);
+
+  /** Ruta actual, para no mostrar «Iniciar sesión» en el login ni «Crear cuenta» en el registro */
+  private ruta = toSignal(
+    this.router.events.pipe(filter(e => e instanceof NavigationEnd), map(() => this.router.url.split('?')[0])),
+    { initialValue: this.router.url.split('?')[0] },
+  );
+  enLogin = computed(() => this.ruta() === '/login');
+  enRegistro = computed(() => this.ruta() === '/registro');
 
   /** false en login, registro y verificación: ahí no hay menú lateral ni botón ☰ */
   conMenu = input(true);

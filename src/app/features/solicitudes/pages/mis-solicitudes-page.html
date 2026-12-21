@@ -90,7 +90,7 @@
             <p class="whitespace-pre-line break-words text-[14.5px] leading-relaxed text-stone-800">{{ s.respuesta }}</p>
             @if (video(s); as url) {
             <a [href]="url" target="_blank" rel="noopener noreferrer"
-              class="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-red-700">
+              class="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-blue-600/70 bg-[#0b1d47] px-3.5 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#16307a]">
               <app-icono nombre="play" [tam]="14" /> Ver video
             </a>
             }
@@ -112,10 +112,10 @@
       </div>
 
       <div class="mt-4 flex justify-end">
-        <button type="button" (click)="hoja.set(s)"
+        <a [routerLink]="['/solicitud', s.id]" target="_blank" rel="noopener"
           class="inline-flex items-center gap-1.5 rounded-full bg-[#17152b] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#27243d]">
           <app-icono nombre="expandir" [tam]="14" /> Ver todo
-        </button>
+        </a>
       </div>
     </article>
     } @empty {
@@ -127,9 +127,6 @@
 
   @if (foto(); as f) {
   <app-visor-foto [src]="f.src" [titulo]="f.titulo" (cerrar)="foto.set(null)" />
-  }
-  @if (hoja(); as h) {
-  <app-hoja-solicitud [solicitud]="h" (cerrar)="hoja.set(null)" />
   }
 
 </div>

@@ -28,7 +28,7 @@
               <label for="login-password" class="block text-sm font-semibold">Contraseña</label>
               <div class="relative rounded-lg border border-stone-300 transition-colors hover:border-stone-700 focus-within:border-stone-900 focus-within:ring-1 focus-within:ring-stone-900" [class.border-red-600]="form.controls.password.touched && form.controls.password.invalid">
                 <input id="login-password" name="current-password" [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" (paste)="blockClipboard($event)" (copy)="blockClipboard($event)" (cut)="blockClipboard($event)" class="w-full rounded-lg border-0 bg-transparent p-3 pr-24 outline-none focus:ring-0" />
-                <button type="button" class="absolute inset-y-1 right-1 rounded-full border-0 bg-transparent px-3 text-sm text-blue-700 transition-colors hover:bg-stone-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-700" (click)="showPassword.set(!showPassword())">{{ showPassword() ? 'Ocultar' : 'Mostrar' }}</button>
+                <button type="button" class="absolute inset-y-1 right-1 rounded-full border-0 bg-transparent px-3 text-sm text-stone-700 transition-colors hover:bg-stone-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-stone-900" (click)="showPassword.set(!showPassword())">{{ showPassword() ? 'Ocultar' : 'Mostrar' }}</button>
               </div>
               <div class="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <label class="flex cursor-pointer items-center gap-2 text-sm text-stone-700">
