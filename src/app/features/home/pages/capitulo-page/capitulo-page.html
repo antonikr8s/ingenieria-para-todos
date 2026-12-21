@@ -18,8 +18,16 @@
 
   } @else if (!capitulo()) {
 
-  <div class="card bg-white shadow-md border border-stone-200 overflow-hidden">
-    <img src="/99999-diva.jpeg"  alt="No hay nada para ver aquí" class="w-full h-auto" />
+  <div class="card bg-white shadow-md border border-stone-200 p-10 text-center">
+    @if (error()) {
+    <h1 class="text-2xl font-bold text-stone-800 mb-2">No se pudo cargar el capítulo</h1>
+    <p class="text-stone-600 mb-6">Revisa tu conexión y vuelve a intentarlo</p>
+    <button type="button" (click)="cargarCapitulo(capituloId())" class="btn bg-[#17152b] hover:bg-[#27243d] text-white border-none rounded-full mx-auto">Reintentar</button>
+    } @else {
+    <p class="text-sm font-semibold uppercase tracking-[0.3em] text-blue-600 mb-2">Capítulo {{ capituloId() }}</p>
+    <h1 class="text-2xl font-bold text-stone-800 mb-2">Próximamente</h1>
+    <p class="text-stone-600">Estamos preparando la teoría, los ejemplos y los videos de este capítulo</p>
+    }
   </div>
 
 

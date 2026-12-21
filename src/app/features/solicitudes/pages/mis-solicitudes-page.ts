@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 
 import { Auth } from '../../../core/services/auth/auth';
 import { SolicitudesService, Solicitud } from '../../../core/services/solicitudes/solicitudes.service';
+import { nombreCapitulo } from '../../../core/data/capitulos';
 
 @Component({
   selector: 'app-mis-solicitudes-page',
@@ -19,16 +20,7 @@ export class MisSolicitudesPage implements OnInit {
   cargando = signal(true);
   solicitudes = signal<Solicitud[]>([]);
 
-  private nombresCapitulos: Record<string, string> = {
-    '1': 'Capítulo 1: Ecuaciones Lineales',
-    '2': 'Capítulo 2: Álgebra de Matrices',
-    '3': 'Capítulo 3: Determinantes',
-    '4': 'Capítulo 4: Espacios Vectoriales',
-  };
-
-  nombreCapitulo(capitulo: string): string {
-    return this.nombresCapitulos[capitulo] ?? `Capítulo ${capitulo}`;
-  }
+  readonly nombreCapitulo = nombreCapitulo;
 
   async ngOnInit() {
     const user = this.authService.currentUser();
@@ -40,11 +32,7 @@ export class MisSolicitudesPage implements OnInit {
 
         // Marcar como vistas las que fueron respondidas y aún no se habían visto
         const noVistas = misSolicitudes.filter(s => s.estado === 'Respondida' && s.vistoPorEstudiante === false);
-        for (const solicitud of noVistas) {
-          if (solicitud.id) {
-            await this.solicitudesService.marcarComoVisto(solicitud.id);
-          }
-        }
+        await Promise.all(noVistas.filter(s => s.id).map(s => this.solicitudesService.marcarComoVisto(s.id!)));
       } catch (error) {
         console.error('Error al cargar tus solicitudes:', error);
       }

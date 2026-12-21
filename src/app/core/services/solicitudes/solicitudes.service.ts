@@ -6,12 +6,16 @@ import {
   where,
   getDocs,
   orderBy,
-  limit,
   serverTimestamp,
   doc,
+  getDoc,
+  onSnapshot,
   runTransaction,
   updateDoc
 } from '@angular/fire/firestore';
+
+const DIA_MS = 24 * 60 * 60 * 1000;
+const ESPERA_MS = 14 * DIA_MS;
 
 // Interfaz local para mantener el tipado fuerte
 export interface Solicitud {
@@ -44,38 +48,21 @@ export class SolicitudesService {
   }
 
   /**
-   * 1. Verifica si el estudiante puede enviar un nuevo ejercicio (Regla de 14 días)
+   * 1. Verifica si el estudiante puede enviar un nuevo ejercicio (regla de 14 días).
+   * Lee limitesSolicitudes/{uid}, el mismo documento que revisan las reglas de Firestore,
+   * así la página y el bloqueo real nunca se contradicen y no hace falta un índice.
    */
   async verificarDisponibilidad(uidEstudiante: string): Promise<{ puede: boolean, diasRestantes: number, fechaDisponible?: Date }> {
-    const q = query(
-      this.peticionesRef,
-      where('uid_estudiante', '==', uidEstudiante),
-      orderBy('fecha_creacion', 'desc'),
-      limit(1)
-    );
+    const snapshot = await getDoc(this.limiteRef(uidEstudiante));
+    const ultima = snapshot.data()?.['ultimaSolicitud']?.toDate?.() as Date | undefined;
+    if (!ultima) return { puede: true, diasRestantes: 0 };
 
-    const snapshot = await getDocs(q);
+    const fechaDisponible = new Date(ultima.getTime() + ESPERA_MS);
+    const faltanMs = fechaDisponible.getTime() - Date.now();
+    if (faltanMs <= 0) return { puede: true, diasRestantes: 0 };
 
-    if (snapshot.empty) {
-      return { puede: true, diasRestantes: 0 };
-    }
-
-    const ultimaPeticion = snapshot.docs[0].data();
-    const fechaUltima = ultimaPeticion['fecha_creacion'].toDate();
-    const fechaActual = new Date();
-
-    const diferenciaMilisegundos = fechaActual.getTime() - fechaUltima.getTime();
-    const diasTranscurridos = Math.floor(diferenciaMilisegundos / (1000 * 60 * 60 * 24));
-
-    // Calculamos la fecha exacta en que se cumplen los 14 días desde la última petición
-    const fechaDisponible = new Date(fechaUltima);
-    fechaDisponible.setDate(fechaDisponible.getDate() + 14);
-
-    if (diasTranscurridos < 14) {
-      return { puede: false, diasRestantes: 14 - diasTranscurridos, fechaDisponible };
-    }
-
-    return { puede: true, diasRestantes: 0 };
+    // Hacia arriba: si faltan 2 horas todavía falta «1 día», no 0.
+    return { puede: false, diasRestantes: Math.ceil(faltanMs / DIA_MS), fechaDisponible };
   }
 
 
@@ -89,7 +76,7 @@ export class SolicitudesService {
     const solicitudRef = doc(this.peticionesRef);
     const limiteRef = this.limiteRef(uid);
     const ahora = Date.now();
-    const esperaMs = 14 * 24 * 60 * 60 * 1000;
+    const esperaMs = ESPERA_MS;
 
     await runTransaction(this.firestore, async transaction => {
       const limiteSnap = await transaction.get(limiteRef);
@@ -143,30 +130,26 @@ export class SolicitudesService {
   }
 
   /**
-   * 4. Obtiene TODAS las solicitudes (solo para el admin), ordenadas de más reciente a más antigua
+   * 4. Escucha en tiempo real todas las solicitudes (panel del tutor).
+   * Devuelve la función para dejar de escuchar; hay que llamarla al salir de la página.
    */
-  async obtenerTodasLasSolicitudes(): Promise<Solicitud[]> {
-    const q = query(
-      this.peticionesRef,
-      orderBy('fecha_creacion', 'desc')
+  escucharTodasLasSolicitudes(alCambiar: (solicitudes: Solicitud[]) => void, alFallar: (error: unknown) => void): () => void {
+    const q = query(this.peticionesRef, orderBy('fecha_creacion', 'desc'));
+    return onSnapshot(
+      q,
+      snapshot => alCambiar(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as Solicitud))),
+      alFallar,
     );
-
-    const snapshot = await getDocs(q);
-
-    return snapshot.docs.map(doc => ({
-      id: doc.id,
-      ...doc.data()
-    } as Solicitud));
   }
 
   /**
    * 5. El admin responde una solicitud: guarda el texto y cambia el estado
    */
-  async responderSolicitud(id: string, respuesta: string, respuestaImagenUrl?: string) {
+  async responderSolicitud(id: string, respuesta: string, respuestaImagenUrl: string) {
     const solicitudRef = doc(this.firestore, 'peticiones', id);
     return updateDoc(solicitudRef, {
       respuesta: respuesta,
-      respuestaImagenUrl: respuestaImagenUrl ?? '',
+      respuestaImagenUrl,
       estado: 'Respondida',
       vistoPorEstudiante: false,
       fecha_respuesta: serverTimestamp()

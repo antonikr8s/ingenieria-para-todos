@@ -4,7 +4,8 @@ import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 
 import { Auth } from '../../../core/services/auth/auth';
 import { SolicitudesService } from '../../../core/services/solicitudes/solicitudes.service';
-import { CloudinaryService } from '../../../core/services/cloudinary/cloudinary.service';
+import { CloudinaryService, validarImagen } from '../../../core/services/cloudinary/cloudinary.service';
+import { CAPITULOS, CAPITULO_NO_SEGURO } from '../../../core/data/capitulos';
 
 @Component({
   selector: 'app-sugerir-ejercicio-page',
@@ -19,10 +20,16 @@ export class SugerirEjercicioPage implements OnInit {
   private solicitudesService = inject(SolicitudesService);
   private cloudinaryService = inject(CloudinaryService);
 
+  /** Capítulos que se pueden elegir (los que ya tienen contenido) */
+  readonly capitulos = CAPITULOS.filter(c => c.disponible);
+  readonly capituloNoSeguro = CAPITULO_NO_SEGURO;
+
   // Estados de la interfaz
   enviando = signal(false);
   mensajeExito = signal(false);
   errorFoto = signal(false);
+  /** Motivo por el que se rechazó el archivo elegido (tipo o tamaño) */
+  errorArchivo = signal('');
 
   // Estados para validación de días
   verificandoDisponibilidad = signal(true);
@@ -127,33 +134,16 @@ export class SugerirEjercicioPage implements OnInit {
       return;
     }
 
-    const tiposPermitidos = [
-      'image/jpeg',
-      'image/png',
-      'image/jpg'
-    ];
-
-    const maxSize = 10 * 1024 * 1024; // 10 MB
-
-
-    if (!tiposPermitidos.includes(file.type)) {
-      alert('Solo se permiten imágenes JPG o PNG.');
+    const problema = validarImagen(file);
+    if (problema) {
+      this.errorArchivo.set(problema);
       this.archivoSeleccionado = null;
       this.imagenNombre.set('');
       event.target.value = '';
       return;
     }
 
-
-    if (file.size > maxSize) {
-      alert('La imagen supera el límite de 10 MB.');
-      this.archivoSeleccionado = null;
-      this.imagenNombre.set('');
-      event.target.value = '';
-      return;
-    }
-
-
+    this.errorArchivo.set('');
     this.archivoSeleccionado = file;
     this.imagenNombre.set(file.name);
     this.errorFoto.set(false);
@@ -185,16 +175,10 @@ export class SugerirEjercicioPage implements OnInit {
 
     try {
 
-      // Si el usuario adjuntó una imagen, la subimos a Cloudinary.
-      // Si falla o no adjuntó nada, guardamos la petición igual, sin foto.
-      let imagenUrl = '';
-
-      if (this.archivoSeleccionado) {
-        const urlSubida = await this.cloudinaryService.subirImagen(this.archivoSeleccionado);
-        if (!urlSubida) {
-          throw new Error('No se pudo cargar la imagen.');
-        }
-        imagenUrl = urlSubida;
+      // La foto es obligatoria: si no se sube a Cloudinary, la solicitud no se guarda.
+      const imagenUrl = await this.cloudinaryService.subirImagen(this.archivoSeleccionado);
+      if (!imagenUrl) {
+        throw new Error('No se pudo cargar la imagen.');
       }
 
       const datosSolicitud = {
@@ -241,11 +225,11 @@ export class SugerirEjercicioPage implements OnInit {
         const fecha = (error as Error & { fechaDisponible?: Date }).fechaDisponible;
         this.puedeSugerir.set(false);
         this.fechaDisponible.set(fecha ?? null);
-        this.errorEnvio.set('Ya enviaste una solicitud recientemente. Revisa la fecha en que podrás enviar la siguiente.');
+        this.errorEnvio.set('Ya enviaste una solicitud hace menos de 14 días. Revisa la fecha de tu próxima solicitud');
       } else {
         this.errorEnvio.set(error instanceof Error && error.message === 'No se pudo cargar la imagen.'
-          ? 'No se pudo cargar la foto. Revisa tu conexión e inténtalo de nuevo.'
-          : 'No se pudo guardar tu solicitud. Inténtalo de nuevo.');
+          ? 'No se pudo subir la foto. Revisa tu conexión e inténtalo de nuevo'
+          : 'No se pudo guardar tu solicitud. Inténtalo de nuevo');
       }
       this.enviando.set(false);
     }

@@ -170,28 +170,10 @@
 
 
           <select formControlName="capitulo" class="select select-bordered bg-stone-50 w-full">
-
-
-            <option value="1">
-              Capítulo 1: Ecuaciones Lineales
-            </option>
-
-
-            <option value="2">
-              Capítulo 2: Álgebra de Matrices
-            </option>
-
-
-            <option value="3">
-              Capítulo 3: Determinantes
-            </option>
-
-
-            <option value="4">
-              No estoy seguro
-            </option>
-
-
+            @for (capitulo of capitulos; track capitulo.id) {
+            <option [value]="capitulo.id">Capítulo {{ capitulo.id }}: {{ capitulo.titulo }}</option>
+            }
+            <option [value]="capituloNoSeguro">No estoy seguro</option>
           </select>
 
         </div>
@@ -264,10 +246,14 @@
 
           }
 
+          @if(errorArchivo()){
+          <p class="text-xs text-red-500 mt-2 font-medium">{{ errorArchivo() }}</p>
+          }
+
           @if(errorFoto()){
 
           <p class="text-xs text-red-500 mt-2 font-medium">
-            Debes adjuntar una foto del ejercicio para poder enviarlo.
+            Adjunta la foto del ejercicio para enviarlo
           </p>
 
           }

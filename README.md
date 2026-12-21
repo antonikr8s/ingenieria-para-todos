@@ -56,7 +56,7 @@ Plataforma educativa donde los estudiantes pueden consultar ejercicios resueltos
 
 ### Autenticación y Seguridad
 * Inicio de sesión con Google, Microsoft o correo y contraseña mediante Firebase Auth.
-* Acceso interno de administrador (`/internal-login`) mediante correo y contraseña, sin enlaces públicos visibles hacia esa ruta.
+* El tutor entra por `/login` como cualquier usuario; el panel solo se abre con la cuenta administradora verificada.
 * Registro público (`/registro`) con verificación de correo electrónico.
 * Guards de ruta: `authGuard` (usuarios autenticados y, para contraseña, correo verificado), `guestGuard` (visitantes) y `adminGuard` (cuenta administradora verificada).
 * Reglas de seguridad de Firestore: cada estudiante solo accede a sus propias solicitudes; los administradores acceden a todas y son los únicos que pueden responderlas.
@@ -215,12 +215,6 @@ La solución integra las siguientes tecnologías:
 ### Dashboard (Panel de Administrador)
 **Descripción:** Entorno de gestión exclusivo para el tutor. Permite visualizar las métricas generales y filtrar las solicitudes (Todas, Pendientes, Respondidas). Incluye alertas visuales en la navegación para mantener al administrador al tanto de los ejercicios que aún requieren respuesta.
 ![](./assets/08-dashboard.png)
-
-### Acceso Interno de Administrador (`/internal-login`)
-**Descripción:** Ruta heredada de acceso por correo y contraseña. El registro de estudiantes se realiza ahora en `/registro` y requiere verificación del correo.
-
-Una vez autenticado, la barra de navegación muestra **"Dashboard Tutor"** al administrador.
-![](./assets/09-Acceso-interno.png)
 
 ### Registro de estudiantes (`/registro`)
 **Descripción:** Formulario público de registro. Los estudiantes deben verificar su correo antes de utilizar las funciones que requieren una cuenta.

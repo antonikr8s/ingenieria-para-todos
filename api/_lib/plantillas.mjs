@@ -1,14 +1,11 @@
 // Plantillas de correo de Ingeniería para Todos (HTML + texto plano).
 // Funciones puras: se prueban sin red ni Firebase.
 
-import { LOGO_JPEG_BASE64 } from './logo-correo.mjs';
-
-// Logo incrustado en el correo (no enlazado): Gmail lo muestra aunque bloquee
-// imágenes externas (por ejemplo, en Spam) y el correo no pide nada a otro dominio.
-const LOGO_CID = 'logo@ipt';
-const ADJUNTOS = [
-  { filename: 'logo-ipt.jpg', content: LOGO_JPEG_BASE64, encoding: 'base64', contentType: 'image/jpeg', cid: LOGO_CID },
-];
+// El logo se enlaza desde la página (public/logo-correo.jpg) y ya no va como adjunto.
+// Con el adjunto (cid:), cuando Gmail bloqueaba imágenes (por ejemplo en Spam) el logo
+// aparecía al final como archivo suelto y el correo se veía «deformado». Enlazado,
+// si Gmail lo bloquea solo se ve el texto alternativo en su lugar y el diseño se mantiene.
+const LOGO_URL = 'https://ingenieria-para-todos.vercel.app/logo-correo.jpg';
 
 export function escapar(texto) {
   return String(texto ?? '')
@@ -27,7 +24,7 @@ function marco({ titulo, parrafos, boton, enlace, pie }) {
 <div style="background:#f5f7fb;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#172033">
   <div style="max-width:520px;margin:auto;background:#ffffff;border:1px solid #dbe2ec;border-top:5px solid #155dfc;border-radius:12px;padding:28px">
     <div style="text-align:center">
-      <img src="cid:${LOGO_CID}" alt="Ingeniería para Todos" width="72" height="72" style="border-radius:12px">
+      <img src="${LOGO_URL}" alt="IPT" width="72" height="72" style="display:inline-block;width:72px;height:72px;border-radius:12px;background:#155dfc;color:#ffffff;font-weight:bold;font-size:22px;line-height:72px;text-align:center;border:0">
       <p style="margin:12px 0 0;font-weight:bold;letter-spacing:1px">INGENIERÍA <span style="color:#155dfc">PARA TODOS</span></p>
       <h2 style="margin:20px 0 8px;font-size:22px">${escapar(titulo)}</h2>
     </div>
@@ -61,7 +58,6 @@ export function correoRestablecer({ email, nombre, enlace }) {
       pie,
     }),
     text: `${nombre ? `Hola, ${nombre}:` : 'Hola:'}\n\nRecibimos una solicitud para cambiar la contraseña de ${email}.\nAbre este enlace para crear una nueva:\n${enlace}\n\n${pie}\n\nIngeniería para Todos`,
-    attachments: ADJUNTOS,
   };
 }
 
@@ -80,7 +76,6 @@ export function correoVerificar({ email, nombre, enlace }) {
       pie,
     }),
     text: `${nombre ? `Hola, ${nombre}:` : 'Hola:'}\n\nGracias por registrarte. Confirma que ${email} es tu correo abriendo este enlace:\n${enlace}\n\n${pie}\n\nIngeniería para Todos`,
-    attachments: ADJUNTOS,
   };
 }
 
