@@ -1,51 +1,78 @@
 import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
 import { SolicitudesService, Solicitud } from '../../../core/services/solicitudes/solicitudes.service';
-import { CloudinaryService, validarImagen } from '../../../core/services/cloudinary/cloudinary.service';
-import { nombreCapitulo } from '../../../core/data/capitulos';
+import { CAPITULOS, CAPITULO_NO_SEGURO, nombreCapitulo } from '../../../core/data/capitulos';
+import { Banner } from '../../../shared/components/banner/banner';
+import { Icono } from '../../../shared/components/icono/icono';
+import { Ilustracion } from '../../../shared/components/ilustracion/ilustracion';
+import { VisorFoto } from '../../../shared/components/solicitud/visor-foto';
+import { HojaSolicitud } from '../../../shared/components/solicitud/hoja-solicitud';
+import { ResponderSolicitud } from '../../../shared/components/solicitud/responder-solicitud';
+import { aFecha, codigoSolicitud, tiempoDesde, tiempoMedioRespuesta } from '../../../shared/components/solicitud/solicitud-util';
 
-type Filtro = 'Todas' | 'Pendiente' | 'Respondida';
+interface Actividad { texto: string; quien: string; fecha: Date; tipo: 'envio' | 'respuesta' }
 
+/** Panel del tutor: resumen, lo que falta responder, solicitudes por capítulo y actividad reciente. */
 @Component({
   selector: 'app-panel-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [DatePipe, RouterLink, Banner, Icono, Ilustracion, VisorFoto, HojaSolicitud, ResponderSolicitud],
   templateUrl: './panel-page.html',
 })
 export class PanelPage implements OnInit, OnDestroy {
 
   private solicitudesService = inject(SolicitudesService);
-  private cloudinaryService = inject(CloudinaryService);
 
   cargando = signal(true);
   errorCarga = signal(false);
   solicitudes = signal<Solicitud[]>([]);
-  filtroActivo = signal<Filtro>('Todas');
-  enviandoRespuesta = signal<string | null>(null);
 
-  // Texto de respuesta que está escribiendo el admin, por solicitud (id -> texto)
-  respuestasEnEdicion = signal<Record<string, string | undefined>>({});
-
-  // Archivo de imagen seleccionado para la respuesta, por solicitud (id -> File)
-  archivosRespuesta = signal<Record<string, File | undefined>>({});
-  nombresArchivosRespuesta = signal<Record<string, string | undefined>>({});
-
-  /** Mensaje de error por solicitud (en lugar de alert) */
-  errores = signal<Record<string, string | undefined>>({});
+  foto = signal<{ src: string; titulo: string } | null>(null);
+  hoja = signal<Solicitud | null>(null);
+  responder = signal<Solicitud | null>(null);
 
   readonly nombreCapitulo = nombreCapitulo;
+  readonly codigo = codigoSolicitud;
+  readonly aFecha = aFecha;
+  readonly tiempoDesde = tiempoDesde;
 
-  total = computed(() => this.solicitudes().length);
-  totalPendientes = computed(() => this.solicitudes().filter(s => s.estado === 'Pendiente').length);
-  totalRespondidas = computed(() => this.solicitudes().filter(s => s.estado === 'Respondida').length);
+  /** Pendientes, la más antigua primero */
+  pendientes = computed(() => this.solicitudes()
+    .filter(s => s.estado === 'Pendiente')
+    .sort((a, b) => (aFecha(a.fecha_creacion)?.getTime() ?? 0) - (aFecha(b.fecha_creacion)?.getTime() ?? 0)));
+  respondidas = computed(() => this.solicitudes().filter(s => s.estado === 'Respondida'));
+  estudiantes = computed(() => new Set(this.solicitudes().map(s => s.uid_estudiante)).size);
+  tiempoMedio = computed(() => tiempoMedioRespuesta(this.respondidas()));
 
-  solicitudesFiltradas = computed(() => {
-    const filtro = this.filtroActivo();
-    if (filtro === 'Todas') return this.solicitudes();
-    return this.solicitudes().filter(s => s.estado === filtro);
+  subtitulo = computed(() => {
+    const p = this.pendientes();
+    if (!p.length) return 'Todo al día, sin solicitudes pendientes';
+    const antigua = tiempoDesde(aFecha(p[0].fecha_creacion));
+    return `Tienes ${p.length} ${p.length === 1 ? 'solicitud' : 'solicitudes'} por responder` +
+      (antigua ? `, la más antigua es de ${antigua === 'hoy' ? 'hoy' : 'hace ' + antigua}` : '');
   });
+
+  porCapitulo = computed(() => {
+    const filas = [...CAPITULOS.filter(c => c.disponible).map(c => ({ id: c.id, nombre: `Cap. ${c.id} · ${c.titulo}` })),
+      { id: CAPITULO_NO_SEGURO, nombre: 'No indicado' }]
+      .map(c => ({ ...c, total: this.solicitudes().filter(s => s.capitulo === c.id).length }));
+    const max = Math.max(1, ...filas.map(f => f.total));
+    return filas.map(f => ({ ...f, ancho: (f.total / max) * 100 }));
+  });
+
+  actividad = computed<Actividad[]>(() => this.solicitudes()
+    .flatMap(s => {
+      const eventos: Actividad[] = [];
+      const enviada = aFecha(s.fecha_creacion);
+      const respondida = aFecha(s.fecha_respuesta);
+      if (enviada) eventos.push({ quien: s.nombre_estudiante, texto: `envió ${codigoSolicitud(s)} (${nombreCapitulo(s.capitulo)})`, fecha: enviada, tipo: 'envio' });
+      if (respondida) eventos.push({ quien: s.nombre_estudiante, texto: `Respondiste ${codigoSolicitud(s)}${s.respuestaVideoUrl ? ' con video' : ''} a`, fecha: respondida, tipo: 'respuesta' });
+      return eventos;
+    })
+    .sort((a, b) => b.fecha.getTime() - a.fecha.getTime())
+    .slice(0, 6));
 
   private dejarDeEscuchar?: () => void;
 
@@ -69,66 +96,8 @@ export class PanelPage implements OnInit, OnDestroy {
     this.dejarDeEscuchar?.();
   }
 
-  cambiarFiltro(filtro: Filtro) {
-    this.filtroActivo.set(filtro);
-  }
-
-  private ponerError(id: string, mensaje: string | undefined) {
-    this.errores.update(actual => ({ ...actual, [id]: mensaje }));
-  }
-
-  actualizarTextoRespuesta(id: string, texto: string) {
-    this.respuestasEnEdicion.update(actual => ({ ...actual, [id]: texto }));
-  }
-
-  onArchivoSeleccionado(id: string, event: any) {
-    const file: File = event.target.files[0];
-
-    if (!file) {
-      this.archivosRespuesta.update(actual => ({ ...actual, [id]: undefined }));
-      this.nombresArchivosRespuesta.update(actual => ({ ...actual, [id]: undefined }));
-      return;
-    }
-
-    const problema = validarImagen(file);
-    if (problema) {
-      this.ponerError(id, problema);
-      this.archivosRespuesta.update(actual => ({ ...actual, [id]: undefined }));
-      this.nombresArchivosRespuesta.update(actual => ({ ...actual, [id]: undefined }));
-      event.target.value = '';
-      return;
-    }
-
-    this.ponerError(id, undefined);
-    this.archivosRespuesta.update(actual => ({ ...actual, [id]: file }));
-    this.nombresArchivosRespuesta.update(actual => ({ ...actual, [id]: file.name }));
-  }
-
-  async enviarRespuesta(id: string) {
-    const texto = this.respuestasEnEdicion()[id]?.trim();
-    const archivo = this.archivosRespuesta()[id];
-
-    if (!texto) return this.ponerError(id, 'Escribe una respuesta');
-    if (!archivo) return this.ponerError(id, 'Adjunta la foto de la resolución');
-
-    this.ponerError(id, undefined);
-    this.enviandoRespuesta.set(id);
-
-    try {
-      // La foto es obligatoria: si no se sube, la respuesta no se guarda.
-      const respuestaImagenUrl = await this.cloudinaryService.subirImagen(archivo);
-      if (!respuestaImagenUrl) {
-        this.ponerError(id, 'No se pudo subir la foto. Revisa tu conexión e inténtalo de nuevo');
-        return;
-      }
-
-      await this.solicitudesService.responderSolicitud(id, texto, respuestaImagenUrl);
-      // La lista se actualiza sola con la escucha en tiempo real.
-    } catch (error) {
-      console.error('Error al enviar la respuesta:', error);
-      this.ponerError(id, 'No se pudo enviar la respuesta. Inténtalo de nuevo');
-    } finally {
-      this.enviandoRespuesta.set(null);
-    }
+  esAntigua(s: Solicitud) {
+    const f = aFecha(s.fecha_creacion);
+    return !!f && Date.now() - f.getTime() >= 2 * 864e5;
   }
 }

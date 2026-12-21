@@ -51,7 +51,19 @@ export const routes: Routes = [
     path: 'panel',
     loadComponent: () => import('./features/solicitudes/pages/panel-page').then(m => m.PanelPage),
     canActivate: [adminGuard],
-    title: 'Panel de Administración | Ingeniería para Todos'
+    title: 'Panel del tutor | Ingeniería para Todos'
+  },
+  {
+    path: 'panel/solicitudes',
+    loadComponent: () => import('./features/solicitudes/pages/tutor-solicitudes-page').then(m => m.TutorSolicitudesPage),
+    canActivate: [adminGuard],
+    title: 'Solicitudes | Ingeniería para Todos'
+  },
+  {
+    path: 'panel/contenido',
+    loadComponent: () => import('./features/solicitudes/pages/contenido-page').then(m => m.ContenidoPage),
+    canActivate: [adminGuard],
+    title: 'Contenido del curso | Ingeniería para Todos'
   },
   {
     path: 'capitulo/:id',

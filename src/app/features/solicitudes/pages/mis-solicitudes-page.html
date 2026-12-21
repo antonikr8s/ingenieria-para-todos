@@ -1,102 +1,135 @@
-<section class="py-8 sm:py-12 px-3 sm:px-4 max-w-3xl mx-auto w-full min-w-0">
+<div class="w-full min-w-0 px-4 py-6 sm:px-8 sm:py-8 xl:px-10">
 
-  <div class="mb-8 text-center">
-    <h1 class="text-2xl sm:text-3xl font-extrabold text-blue-600 tracking-tight">
-      Mis Solicitudes
-    </h1>
-
-    <p class="text-black mt-2">
-      Aquí puedes ver el estado de los ejercicios que has pedido.
-    </p>
-  </div>
+  <app-banner etiqueta="Mis ejercicios" titulo="Mis solicitudes" icono="documento"
+    descripcion="Lo respondido más recientemente aparece primero">
+    <ng-container acciones>
+      <a routerLink="/sugerir-ejercicio" class="btn-blanco"><app-icono nombre="mas" [tam]="16" /> Sugerir ejercicio</a>
+    </ng-container>
+    <app-ilustracion imagen nombre="mis" />
+  </app-banner>
 
   @if (cargando()) {
 
-  <div class="flex flex-col items-center justify-center py-10">
+  <div class="flex flex-col items-center justify-center py-16">
     <span class="loading loading-spinner loading-lg text-blue-600"></span>
-    <p class="mt-4 text-stone-600 font-medium">Cargando tus solicitudes...</p>
+    <p class="mt-4 font-medium text-stone-600">Cargando tus solicitudes</p>
+  </div>
+
+  } @else if (error()) {
+
+  <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    No se pudieron cargar tus solicitudes. Recarga la página o inténtalo más tarde
   </div>
 
   } @else if (solicitudes().length === 0) {
 
-  <div class="card bg-white shadow-md border border-stone-200 p-5 sm:p-8 text-center">
-    <p class="text-stone-600">
-      Todavía no has enviado ninguna solicitud.
-    </p>
-    <a routerLink="/sugerir-ejercicio"
-      class="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-blue-600 transition-all hover:bg-blue-50 hover:text-blue-800 px-4 py-2 rounded-md mt-2 mx-auto">
-      Sugerir un ejercicio
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-        stroke-width="2.5">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-      </svg>
-    </a>
-  </div>
+  <section class="rounded-2xl border border-stone-200 bg-white px-6 py-14 text-center shadow-sm">
+    <div class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-stone-100 text-stone-500">
+      <app-icono nombre="documento" [tam]="28" />
+    </div>
+    <h2 class="mb-1 text-xl font-bold text-stone-800">Todavía no has enviado solicitudes</h2>
+    <p class="mb-5 text-stone-600">Envía un ejercicio con su foto y el tutor lo resuelve</p>
+    <a routerLink="/sugerir-ejercicio" class="btn-suave py-2"><app-icono nombre="lapiz" [tam]="15" /> Sugerir un ejercicio</a>
+  </section>
 
   } @else {
 
-  <div class="space-y-4">
-
-    @for (solicitud of solicitudes(); track solicitud.id) {
-
-    <div class="card bg-white shadow-md border border-stone-200">
-      <div class="card-body min-w-0 p-4 sm:p-6">
-
-        <div class="flex flex-wrap justify-between items-start gap-3 mb-3 min-w-0">
-
-          <span class="min-w-0 break-words font-semibold text-stone-700">
-            {{ nombreCapitulo(solicitud.capitulo) }}
-          </span>
-
-          @if (solicitud.estado === 'Pendiente') {
-          <span class="badge badge-warning bg-orange-50 text-orange-700 border-orange-200 font-semibold">
-            Pendiente
-          </span>
-          } @else {
-          <span class="badge badge-success bg-green-50 text-green-700 border-green-200 font-semibold">
-            Respondida
-          </span>
-          }
-
-        </div>
-
-        <p class="break-words text-stone-600 text-sm mb-3">
-          {{ solicitud.descripcion }}
-        </p>
-
-        @if (solicitud.imagen_url) {
-        <a [href]="solicitud.imagen_url" target="_blank" rel="noopener" title="Ver la foto completa" class="block mb-3">
-          <img [src]="solicitud.imagen_url" alt="Foto del ejercicio"
-            class="max-w-full rounded-lg border border-stone-200 max-h-96 object-contain hover:border-stone-500">
-        </a>
-        } @else {
-        <p class="text-xs text-stone-400 italic mb-3">
-          Sin imagen adjunta
-        </p>
-        }
-
-        @if (solicitud.respuesta) {
-        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-2">
-          <p class="text-xs font-semibold text-blue-900 mb-1">Respuesta:</p>
-          <p class="break-words text-sm text-blue-900">{{ solicitud.respuesta }}</p>
-
-          @if (solicitud.respuestaImagenUrl) {
-          <a [href]="solicitud.respuestaImagenUrl" target="_blank" rel="noopener" title="Ver la foto completa" class="block mt-3">
-            <img [src]="solicitud.respuestaImagenUrl" alt="Foto de la resolución"
-              class="max-w-full rounded-lg border border-blue-200 max-h-96 object-contain hover:border-blue-500">
-            <span class="text-xs text-blue-700">Ver la foto completa</span>
-          </a>
-          }
-        </div>
-        }
-
-      </div>
-    </div>
-
+  <!-- Pestañas por estado -->
+  <div class="mb-4 flex flex-wrap gap-1.5" role="tablist">
+    @for (f of filtros; track f) {
+    <button type="button" role="tab" [attr.aria-selected]="filtro() === f" (click)="filtro.set(f)"
+      class="rounded-lg border px-3.5 py-2 text-[13.5px] font-semibold transition-colors"
+      [class]="filtro() !== f ? 'border-stone-200 bg-stone-100 text-stone-700 hover:border-stone-300 hover:bg-stone-200'
+        : f === 'Pendiente' ? 'border-orange-500 bg-orange-500 text-white'
+        : f === 'Respondida' ? 'border-green-600 bg-green-600 text-white'
+        : 'border-blue-600 bg-blue-600 text-white'">
+      {{ f === 'Todas' ? 'Todas' : f + 's' }} ({{ cuenta(f) }})
+    </button>
     }
+  </div>
 
+  <div class="grid gap-4">
+    @for (s of visibles(); track s.id) {
+    <article class="min-w-0 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-bold text-stone-900">Solicitud {{ codigo(s) }}</span>
+        @if (s.estado === 'Pendiente') {
+        <span class="etiqueta border-orange-200 bg-orange-50 text-orange-700">Pendiente</span>
+        } @else {
+        <span class="etiqueta border-green-200 bg-green-50 text-green-700">Respondida</span>
+        }
+        @if (nuevas().has(s.id!)) {
+        <span class="etiqueta border-orange-500 bg-orange-500 text-white">Nuevo</span>
+        }
+        <span class="etiqueta border-stone-200 bg-stone-100 text-stone-600">{{ nombreCapitulo(s.capitulo) }}</span>
+        @if (aFecha(s.fecha_creacion); as fecha) {
+        <span class="ml-auto text-[12.5px] text-stone-500">Enviada el {{ fecha | date: "d 'de' MMM 'de' y" }}</span>
+        }
+      </div>
+
+      <p class="mt-2.5 whitespace-pre-line break-words leading-relaxed text-stone-700">{{ s.descripcion }}</p>
+
+      <div class="mt-3 flex flex-wrap items-start gap-4">
+        @if (s.imagen_url) {
+        <div class="text-center text-[11.5px] font-medium text-stone-500">
+          <button type="button" class="miniatura" (click)="verFoto(s.imagen_url, 'Tu foto · ' + codigo(s))" aria-label="Ver tu foto completa">
+            <img [src]="s.imagen_url" alt="Foto del ejercicio">
+          </button>
+          Tu foto
+        </div>
+        }
+
+        @if (s.estado === 'Respondida') {
+        <div class="flex min-w-[240px] flex-1 flex-wrap items-start gap-4 rounded-r-xl border-l-4 border-green-600 bg-green-50 px-4 py-3.5">
+          <div class="min-w-0 flex-1">
+            <p class="mb-1 text-xs font-semibold tracking-[0.08em] text-green-700">
+              RESPUESTA DEL TUTOR
+              @if (aFecha(s.fecha_respuesta); as fecha) { · {{ fecha | date: "d 'de' MMM 'de' y" }} }
+            </p>
+            <p class="whitespace-pre-line break-words text-[14.5px] leading-relaxed text-stone-800">{{ s.respuesta }}</p>
+            @if (video(s); as url) {
+            <a [href]="url" target="_blank" rel="noopener noreferrer"
+              class="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-red-700">
+              <app-icono nombre="play" [tam]="14" /> Ver video
+            </a>
+            }
+          </div>
+          @if (s.respuestaImagenUrl) {
+          <div class="text-center text-[11.5px] font-medium text-stone-500">
+            <button type="button" class="miniatura" (click)="verFoto(s.respuestaImagenUrl, (video(s) ? 'Portada del video · ' : 'Resolución · ') + codigo(s))" aria-label="Ver la resolución completa">
+              <img [src]="s.respuestaImagenUrl" alt="Foto de la resolución">
+            </button>
+            {{ video(s) ? 'Portada del video' : 'Resolución' }}
+          </div>
+          }
+        </div>
+        } @else {
+        <div class="flex min-w-[240px] flex-1 items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm font-medium text-orange-800">
+          <app-icono nombre="reloj" [tam]="16" /> Esperando respuesta del tutor
+        </div>
+        }
+      </div>
+
+      <div class="mt-4 flex justify-end">
+        <button type="button" (click)="hoja.set(s)"
+          class="inline-flex items-center gap-1.5 rounded-full bg-[#17152b] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#27243d]">
+          <app-icono nombre="expandir" [tam]="14" /> Ver todo
+        </button>
+      </div>
+    </article>
+    } @empty {
+    <p class="rounded-2xl border border-stone-200 bg-white px-5 py-6 text-sm text-stone-500">No hay solicitudes en este filtro</p>
+    }
   </div>
 
   }
 
-</section>
+  @if (foto(); as f) {
+  <app-visor-foto [src]="f.src" [titulo]="f.titulo" (cerrar)="foto.set(null)" />
+  }
+  @if (hoja(); as h) {
+  <app-hoja-solicitud [solicitud]="h" (cerrar)="hoja.set(null)" />
+  }
+
+</div>

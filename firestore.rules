@@ -69,13 +69,18 @@ service cloud.firestore {
 
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'respuesta', 'respuestaImagenUrl', 'estado', 'vistoPorEstudiante', 'fecha_respuesta'
+          'respuesta', 'respuestaImagenUrl', 'respuestaVideoUrl', 'estado', 'vistoPorEstudiante', 'fecha_respuesta'
         ])
         && request.resource.data.estado == 'Respondida'
         && request.resource.data.respuesta is string
         && request.resource.data.respuesta.size() >= 1
         && request.resource.data.respuesta.size() <= 5000
         && isIptImage(request.resource.data.respuestaImagenUrl)
+        // Enlace del video: opcional, solo https y corto (E21)
+        && (!('respuestaVideoUrl' in request.resource.data)
+            || (request.resource.data.respuestaVideoUrl is string
+                && request.resource.data.respuestaVideoUrl.size() <= 300
+                && request.resource.data.respuestaVideoUrl.matches('https://.+')))
         && request.resource.data.fecha_respuesta == request.time;
 
       allow update: if canUseRequests()

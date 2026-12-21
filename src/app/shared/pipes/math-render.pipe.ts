@@ -59,6 +59,25 @@ export class MathRenderPipe implements PipeTransform {
     // párrafo siguen usando <br> (esto no afecta el espaciado entre
     // párrafos, que ahora se maneja aparte, ver renderParrafosComoPiezas).
     // ============================================================
+    const escapar = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // $\textbf{…}$ solo: «Teorema 1:», «Definición:» y «Ejemplo 1:» se dibujan como etiquetas
+    // (prototipo v4) y el resto de negritas con la letra de la página, no la de KaTeX (README 6.4).
+    const negritaOEtiqueta = (formula: string, esBloque: boolean): string | null => {
+      const tb = formula.match(/^\\textbf\{([^{}]*)\}(?:\s|\\quad|\\,)*$/);
+      if (!tb) return null;
+      const texto = tb[1].trim();
+      const etiqueta = texto.replace(/:$/, '').trim();
+      let m: RegExpMatchArray | null;
+      if (!esBloque) {
+        if (/^DEFINICI[OÓ]N$/i.test(etiqueta)) return '<span class="etiqueta-bloque etiqueta-definicion">Definición</span>';
+        if ((m = etiqueta.match(/^TEOREMA\s+(\d+)$/i))) return `<span class="etiqueta-bloque etiqueta-teorema">Teorema ${m[1]}</span>`;
+        if ((m = etiqueta.match(/^Ejemplo\s+(\d+)$/i))) return `<span class="etiqueta-bloque etiqueta-ejemplo">Ejemplo ${m[1]}</span>`;
+        return `<strong class="font-bold text-stone-800">${escapar(texto)}</strong>`;
+      }
+      return `<div class="text-center text-[17px] font-bold tracking-[0.04em] text-stone-800">${escapar(texto)}</div>`;
+    };
+
     const renderParrafo = (contenido: string): string => {
       const partes = contenido.split(
         /(\$\$(?:\\.|[^$\\])+\$\$|\$(?:\\.|[^$\\])+\$)/g
@@ -74,6 +93,11 @@ export class MathRenderPipe implements PipeTransform {
             !esBloque &&
             parte.startsWith('$') &&
             parte.endsWith('$');
+
+          if (esBloque || esInline) {
+            const negrita = negritaOEtiqueta(esBloque ? parte.slice(2, -2).trim() : parte.slice(1, -1).trim(), esBloque);
+            if (negrita) return negrita;
+          }
 
           // Fórmula en bloque
           if (esBloque) {
@@ -105,12 +129,7 @@ export class MathRenderPipe implements PipeTransform {
 
           // Texto normal
           else {
-            const escapado = parte
-              .replace(/&/g, '&amp;')
-              .replace(/</g, '&lt;')
-              .replace(/>/g, '&gt;');
-
-            return escapado.replace(/\n/g, '<br>');
+            return escapar(parte).replace(/\n/g, '<br>');
           }
         })
         .join('');
@@ -182,7 +201,7 @@ export class MathRenderPipe implements PipeTransform {
             style="
               background-color: #eeeeee;
               padding: 16px 20px;
-              border-radius: 2px;
+              border-radius: 6px;
               line-height: 1.55;
             "
           >
@@ -209,7 +228,7 @@ export class MathRenderPipe implements PipeTransform {
               background-color: #ffffff;
               border: 1px solid #d0d0d0;
               padding: 16px 20px;
-              border-radius: 2px;
+              border-radius: 6px;
               line-height: 1.55;
             "
           >

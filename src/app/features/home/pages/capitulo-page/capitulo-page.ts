@@ -1,23 +1,31 @@
-import { Component, inject, signal, effect } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal, computed, effect, DestroyRef } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 
-import { CapitulosService, Capitulo } from '../../../../core/services/capitulos/capitulos.service';
+import { CapitulosService, Capitulo, Subtema } from '../../../../core/services/capitulos/capitulos.service';
+import { Auth } from '../../../../core/services/auth/auth';
+import { CAPITULOS, ICONO_CAPITULO, INFO_SUBTEMAS } from '../../../../core/data/capitulos';
+import { materialesDelCapitulo } from '../../../../core/data/materiales';
 import { MathRenderPipe } from '../../../../shared/pipes/math-render.pipe';
+import { Banner } from '../../../../shared/components/banner/banner';
+import { Icono } from '../../../../shared/components/icono/icono';
+import { Ilustracion, NombreIlustracion } from '../../../../shared/components/ilustracion/ilustracion';
+
+const ENLACE = /^https?:\/\//;
 
 @Component({
   selector: 'app-capitulo-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, MathRenderPipe],
+  imports: [NgTemplateOutlet, RouterLink, MathRenderPipe, Banner, Icono, Ilustracion],
   templateUrl: './capitulo-page.html',
 })
 export class CapituloPage {
   private route = inject(ActivatedRoute);
   private capitulosService = inject(CapitulosService);
+  auth = inject(Auth);
 
-  // Leemos el parámetro 'id' de la URL
   capituloId = toSignal(
     this.route.paramMap.pipe(map(params => params.get('id') ?? '1')),
     { initialValue: '1' }
@@ -26,9 +34,33 @@ export class CapituloPage {
   cargando = signal(true);
   error = signal(false);
   capitulo = signal<Capitulo | null>(null);
+  /** Subtema que se está leyendo: se marca en el índice */
+  actual = signal('');
+
+  /** Nombre y descripción de respaldo mientras carga o si el capítulo no existe */
+  private info = computed(() => CAPITULOS.find(c => c.id === this.capituloId()));
+  titulo = computed(() => this.capitulo()?.titulo || this.info()?.titulo || 'Capítulo ' + this.capituloId());
+  descripcion = computed(() => this.capitulo()?.descripcion || this.info()?.descripcion || '');
+  subtitulo = computed(() => {
+    const n = this.capitulo()?.subtemas?.length ?? 0;
+    return n ? `${this.descripcion()} · ${n} subtemas` : this.descripcion();
+  });
+  icono = computed(() => ICONO_CAPITULO[this.capituloId()] ?? 'libro');
+  ilustracion = computed(() => ('c' + this.capituloId()) as NombreIlustracion);
+  esEstudiante = computed(() => this.auth.isLoggedIn() && !this.auth.isAdmin());
+
+  private materiales = computed(() => materialesDelCapitulo(this.capituloId()));
+  solucionario = computed(() => this.materiales().find(m => m.tipo === 'solucionario' && m.alcance === this.capituloId()));
+  diapositivas = computed(() => this.materiales().find(m => m.tipo === 'diapositivas'));
+
+  private posicion = computed(() => CAPITULOS.findIndex(c => c.id === this.capituloId()));
+  anterior = computed(() => (this.posicion() > 0 ? CAPITULOS[this.posicion() - 1] : undefined));
+  siguiente = computed(() => (this.posicion() >= 0 ? CAPITULOS[this.posicion() + 1] : undefined));
 
   /** Evita que una respuesta lenta de un capítulo anterior pise al actual */
   private ultimaCarga = 0;
+  /** Tras un clic en el índice, el scroll suave no cambia la marca mientras se mueve */
+  private bloqueoHasta = 0;
 
   constructor() {
     // Angular reutiliza la página al pasar de /capitulo/1 a /capitulo/2:
@@ -36,6 +68,12 @@ export class CapituloPage {
     effect(() => {
       void this.cargarCapitulo(this.capituloId());
     });
+
+    if (typeof window !== 'undefined') {
+      const alMover = () => this.marcarSubtemaVisible();
+      window.addEventListener('scroll', alMover, { passive: true });
+      inject(DestroyRef).onDestroy(() => window.removeEventListener('scroll', alMover));
+    }
   }
 
   async cargarCapitulo(id: string) {
@@ -47,6 +85,7 @@ export class CapituloPage {
       const data = await this.capitulosService.obtenerCapitulo(id);
       if (carga !== this.ultimaCarga) return;
       this.capitulo.set(data);
+      this.actual.set(data?.subtemas?.[0]?.numero ?? '');
     } catch (error) {
       if (carga !== this.ultimaCarga) return;
       console.error('Error al cargar el capítulo:', error);
@@ -58,13 +97,47 @@ export class CapituloPage {
     if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
   }
 
-  // Navegación tipo "scroll to section" al hacer clic en la tabla de contenido
-  irASubtema(numero: string) {
-    const idElemento = 'subtema-' + numero.replace('.', '-');
-    const elemento = document.getElementById(idElemento);
+  idSubtema(numero: string) {
+    return 'subtema-' + numero.replace('.', '-');
+  }
 
-    if (elemento) {
-      elemento.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  infoSubtema(numero: string) {
+    return INFO_SUBTEMAS[numero];
+  }
+
+  /** Ejercicios propuestos del subtema: primero el PDF de Drive (materiales), si no el pdfUrl de Firestore */
+  ejercicios(subtema: Subtema): string | null {
+    const material = this.materiales().find(m => m.tipo === 'ejercicios' && m.alcance === subtema.numero);
+    if (material) return material.url;
+    return ENLACE.test(subtema.pdfUrl ?? '') ? subtema.pdfUrl : null;
+  }
+
+  video(subtema: Subtema): string | null {
+    return ENLACE.test(subtema.youtubeUrl ?? '') ? subtema.youtubeUrl : null;
+  }
+
+  irASubtema(numero: string) {
+    const elemento = document.getElementById(this.idSubtema(numero));
+    if (!elemento) return;
+    this.bloqueoHasta = Date.now() + 900;
+    this.actual.set(numero);
+    elemento.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /** Marca en el índice el último subtema cuyo título ya pasó por la parte de arriba */
+  private marcarSubtemaVisible() {
+    const subtemas = this.capitulo()?.subtemas;
+    if (!subtemas?.length || Date.now() < this.bloqueoHasta) return;
+
+    const limite = window.innerWidth < 1280 ? 170 : 140;
+    let actual = subtemas[0].numero;
+    for (const s of subtemas) {
+      const el = document.getElementById(this.idSubtema(s.numero));
+      if (el && el.getBoundingClientRect().top <= limite) actual = s.numero;
     }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+      actual = subtemas[subtemas.length - 1].numero;
+    }
+    if (actual !== this.actual()) this.actual.set(actual);
   }
 }

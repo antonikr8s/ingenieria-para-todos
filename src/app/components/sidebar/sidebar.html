@@ -1,0 +1,63 @@
+<!-- En celulares el menú se abre con ☰ y se cierra al tocar fuera o un enlace -->
+@if (menu.abierto()) {
+<div class="fixed inset-0 z-40 bg-stone-900/30 lg:hidden" (click)="menu.cerrar()"></div>
+}
+
+<aside
+  class="fixed left-0 top-0 z-50 flex h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-stone-200 bg-white px-3.5 py-5 shadow-2xl transition-transform duration-200 lg:sticky lg:top-[70px] lg:z-auto lg:h-[calc(100dvh-70px)] lg:translate-x-0 lg:shadow-none"
+  [class.-translate-x-full]="!menu.abierto()">
+
+  <p class="nav-titulo">APRENDER</p>
+
+  <a routerLink="/" routerLinkActive="nav-activo" [routerLinkActiveOptions]="{ exact: true }" (click)="menu.cerrar()" class="nav">
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="inicio" [tam]="21" /></span> Inicio
+  </a>
+
+  @for (c of capitulos; track c.id) {
+  <a [routerLink]="['/capitulo', c.id]" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">
+    <span class="nav-numero">{{ c.id }}</span>
+    <span class="min-w-0 flex-1">{{ c.titulo }}</span>
+    @if (!c.disponible) {
+    <span class="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[#1e3a6e]">Pronto</span>
+    }
+  </a>
+  }
+
+  @if (auth.isLoggedIn() && !auth.isAdmin()) {
+  <p class="nav-titulo mt-5">MIS EJERCICIOS</p>
+  <a routerLink="/sugerir-ejercicio" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="lapiz" /></span> Sugerir ejercicio
+  </a>
+  <a routerLink="/mis-solicitudes" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="documento" /></span> <span class="flex-1">Mis solicitudes</span>
+    @if (notificaciones.respondidasNoVistas() > 0) {
+    <span class="grid h-6 min-w-6 place-items-center rounded-full bg-green-100 px-1.5 text-xs font-bold text-green-700">
+      {{ notificaciones.respondidasNoVistas() }}
+    </span>
+    }
+  </a>
+  }
+
+  @if (auth.isAdmin()) {
+  <p class="nav-titulo mt-5">TUTOR</p>
+  <a routerLink="/panel" routerLinkActive="nav-activo" [routerLinkActiveOptions]="{ exact: true }" (click)="menu.cerrar()" class="nav">
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="grafico" /></span> <span class="flex-1">Panel del tutor</span>
+  </a>
+  <a routerLink="/panel/solicitudes" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="bandeja" /></span> <span class="flex-1">Solicitudes</span>
+    @if (notificaciones.pendientesAdmin() > 0) {
+    <span class="grid h-[22px] min-w-[22px] place-items-center rounded-full border border-orange-200 bg-orange-50 px-1.5 text-xs font-semibold text-orange-700">
+      {{ notificaciones.pendientesAdmin() }}
+    </span>
+    }
+  </a>
+  <a routerLink="/panel/contenido" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="capas" /></span> <span class="flex-1">Contenido</span>
+  </a>
+  }
+
+  <div class="mt-auto rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-3 text-[12.5px] leading-relaxed text-stone-500">
+    <strong class="block text-[13px] font-semibold text-stone-800">Ingeniería para Todos</strong>
+    {{ capitulos.length }} capítulos de Álgebra Lineal<br>Basado en el libro de David C. Lay
+  </div>
+</aside>

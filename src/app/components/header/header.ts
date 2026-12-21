@@ -1,33 +1,42 @@
-import { Component, inject, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Auth } from '../../core/services/auth/auth';
 import { NotificacionesService } from '../../core/services/notificaciones/notificaciones.service';
+import { MenuLateralService } from '../../core/services/ui/menu-lateral.service';
+import { Icono } from '../../shared/components/icono/icono';
 
 @Component({
   selector: 'app-header',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, Icono],
   templateUrl: './header.html',
-  // El host es el elemento fijo: así el header sigue pegado arriba al hacer
-  // scroll y el menú móvil se posiciona justo debajo de la barra.
-  host: { class: 'block sticky top-0 z-50' },
+  // El host queda fijo arriba al hacer scroll.
+  host: { class: 'block sticky top-0 z-40' },
 })
 export class Header {
   auth = inject(Auth);
-  private notificacionesService = inject(NotificacionesService);
+  menu = inject(MenuLateralService);
+  private notificaciones = inject(NotificacionesService);
 
-  mensajesNuevosCliente = this.notificacionesService.respondidasNoVistas;
-  mensajesNuevosProgramador = this.notificacionesService.pendientesAdmin;
+  /** false en login, registro y verificación: ahí no hay menú lateral ni botón ☰ */
+  conMenu = input(true);
 
-  isMobileMenuOpen = signal(false);
-  // ... el resto igual
+  /** Estudiante: respuestas nuevas. Tutor: solicitudes pendientes. */
+  avisos = computed(() => this.auth.isAdmin()
+    ? this.notificaciones.pendientesAdmin()
+    : this.notificaciones.respondidasNoVistas());
 
+  nombre = computed(() => {
+    const u = this.auth.currentUser();
+    return u?.displayName?.trim() || u?.email?.split('@')[0] || '';
+  });
 
-  toggleMenu() {
-    this.isMobileMenuOpen.update(v => !v);
-  }
+  iniciales = computed(() => {
+    const partes = this.nombre().split(/\s+/).filter(Boolean);
+    return ((partes[0]?.[0] ?? '') + (partes[1]?.[0] ?? '')).toUpperCase() || 'IPT';
+  });
 
-  // Cierra el menú automáticamente cuando el usuario hace clic en un enlace
-  closeMenu() {
-    this.isMobileMenuOpen.set(false);
+  salir() {
+    this.menu.cerrar();
+    void this.auth.logout();
   }
 }

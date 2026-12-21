@@ -1,13 +1,21 @@
-<div class="flex min-h-screen flex-col bg-stone-50">
-  
-  <!-- Restauramos tu cabecera clara original -->
-  <app-header />
+<div class="min-h-screen bg-stone-50">
+  <app-header [conMenu]="conMenu()" />
 
-  <main class="flex-grow flex flex-col">
+  @if (conMenu()) {
+  <!-- Estructura del prototipo v4: menú lateral a la izquierda y contenido a la derecha -->
+  <div class="flex min-h-[calc(100dvh-70px)]">
+    <app-sidebar />
+    <div class="flex min-w-0 flex-1 flex-col">
+      <main class="flex flex-1 flex-col">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+  <app-footer />
+  } @else {
+  <!-- Login, registro y verificación: sin menú lateral -->
+  <main class="flex min-h-[calc(100dvh-70px)] flex-col">
     <router-outlet />
   </main>
-
-  <!-- Restauramos tu pie de página con los enlaces de YouTube, GitHub y LinkedIn -->
-  <app-footer />
-
+  }
 </div>

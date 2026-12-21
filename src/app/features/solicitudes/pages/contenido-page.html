@@ -1,0 +1,126 @@
+<div class="w-full min-w-0 px-4 py-6 sm:px-8 sm:py-8 xl:px-10">
+
+  <app-banner etiqueta="Gestión de contenido" titulo="Contenido del curso" icono="capas" [compacto]="true"
+    [descripcion]="cargando() ? 'Revisando teoría, video y PDF de cada subtema' : porcentajeTotal() + '% del temario completo · teoría, video y PDF de cada subtema'">
+    <app-ilustracion imagen nombre="contenido" />
+  </app-banner>
+
+  @if (cargando()) {
+  <div class="flex justify-center py-16"><span class="loading loading-spinner loading-lg text-blue-600"></span></div>
+  } @else if (error()) {
+  <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">No se pudo revisar el contenido. Recarga la página</div>
+  } @else {
+
+  <div class="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+    <div class="kpi border-blue-200 bg-blue-50/60">
+      <span class="kpi-icono bg-blue-600"><app-icono nombre="libro" /></span>
+      <span class="kpi-titulo text-blue-800">Teoría y ejemplos</span>
+      <strong class="kpi-valor">{{ conTeoria() }} <small class="text-base font-semibold text-stone-500">/ {{ total() }}</small></strong>
+      <span class="kpi-nota">Subtemas con texto</span>
+    </div>
+    <div class="kpi border-red-200 bg-red-50/60">
+      <span class="kpi-icono bg-red-600"><app-icono nombre="video" /></span>
+      <span class="kpi-titulo text-red-700">Videos</span>
+      <strong class="kpi-valor">{{ conVideo() }} <small class="text-base font-semibold text-stone-500">/ {{ total() }}</small></strong>
+      <span class="kpi-nota">Con enlace a su video</span>
+    </div>
+    <div class="kpi border-stone-300 bg-stone-100/70">
+      <span class="kpi-icono bg-stone-900"><app-icono nombre="documento" /></span>
+      <span class="kpi-titulo text-stone-800">PDF de ejercicios</span>
+      <strong class="kpi-valor">{{ conPdf() }} <small class="text-base font-semibold text-stone-500">/ {{ total() }}</small></strong>
+      <span class="kpi-nota">Con enlace de Drive</span>
+    </div>
+    <div class="kpi" [class]="invalidos().length ? 'border-orange-200 bg-orange-50/70' : 'border-green-200 bg-green-50/70'">
+      <span class="kpi-icono" [class]="invalidos().length ? 'bg-orange-500' : 'bg-green-600'"><app-icono [nombre]="invalidos().length ? 'ayuda' : 'check'" /></span>
+      <span class="kpi-titulo" [class]="invalidos().length ? 'text-orange-800' : 'text-green-800'">Enlaces inválidos</span>
+      <strong class="kpi-valor">{{ invalidos().length }}</strong>
+      <span class="kpi-nota">{{ invalidos().length ? 'Revisa ' + (invalidos().map(s => s.numero).join(', ')) : 'Todo en orden' }}</span>
+    </div>
+  </div>
+
+  <div class="mb-6 flex items-start gap-3 rounded-xl border border-stone-200 bg-stone-100 px-4 py-3 text-sm text-stone-700">
+    <span class="mt-0.5 text-stone-500"><app-icono nombre="info" [tam]="18" /></span>
+    <span>Solo lectura. El contenido está en Firestore (<code class="text-[13px]">capitulos/N</code>) y los PDF en <code class="text-[13px]">core/data/materiales.ts</code>. «Solo canal» significa que el subtema enlaza al canal y no a su video</span>
+  </div>
+
+  <div class="grid gap-6">
+    @for (c of capitulos(); track c.info.id) {
+    <section class="min-w-0 rounded-2xl border border-stone-200 bg-white shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 px-5 py-3.5">
+        <div>
+          <h2 class="font-bold text-stone-800">Capítulo {{ c.info.id }} · {{ c.info.titulo }}</h2>
+          <p class="text-[13px] text-stone-500">{{ c.cargado ? c.subtemas.length + ' subtemas' : 'Sin documento en Firestore' }}</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          @if (c.cargado) {
+          <span class="flex min-w-[150px] items-center gap-2 text-[13px] font-semibold text-stone-700">
+            <span class="h-2 flex-1 overflow-hidden rounded-full bg-stone-100"><i class="block h-full rounded-full bg-green-600" [style.width.%]="c.porcentaje"></i></span>
+            {{ c.porcentaje }}%
+          </span>
+          } @else {
+          <span class="etiqueta border-stone-200 bg-stone-100 text-stone-600">Próximamente</span>
+          }
+          <span class="etiqueta" [class]="c.diapositivas ? 'border-green-200 bg-green-50 text-green-700' : 'border-orange-200 bg-orange-50 text-orange-700'">
+            <app-icono [nombre]="c.diapositivas ? 'check' : 'reloj'" [tam]="12" /> Diapositivas
+          </span>
+          <span class="etiqueta" [class]="c.solucionario ? 'border-green-200 bg-green-50 text-green-700' : 'border-orange-200 bg-orange-50 text-orange-700'">
+            <app-icono [nombre]="c.solucionario ? 'check' : 'reloj'" [tam]="12" /> Solucionario
+          </span>
+        </div>
+      </div>
+
+      @if (c.cargado) {
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[640px] text-left text-sm">
+          <thead class="bg-stone-50 text-xs font-semibold uppercase tracking-wide text-stone-500">
+            <tr>
+              <th class="px-5 py-3">Subtema</th>
+              <th class="px-3 py-3"><span class="inline-flex items-center gap-1"><app-icono nombre="libro" [tam]="13" /> Teoría</span></th>
+              <th class="px-3 py-3"><span class="inline-flex items-center gap-1 text-red-600"><app-icono nombre="video" [tam]="13" /> Video</span></th>
+              <th class="px-3 py-3"><span class="inline-flex items-center gap-1"><app-icono nombre="documento" [tam]="13" /> PDF</span></th>
+              <th class="px-5 py-3"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of c.subtemas; track s.numero) {
+            <tr class="border-t border-stone-200 hover:bg-stone-50">
+              <td class="px-5 py-2.5">
+                <span class="flex items-center gap-2.5">
+                  <span class="grid h-8 min-w-8 place-items-center rounded-full bg-blue-50 px-1 text-xs font-bold text-blue-700 ring-1 ring-blue-200">{{ s.numero }}</span>
+                  <span class="text-stone-800">{{ s.titulo }}</span>
+                </span>
+              </td>
+              <td class="px-3 py-2.5">
+                @if (s.teoria) { <span class="marca-ok"><app-icono nombre="check" [tam]="14" /></span> } @else { <span class="marca-no">—</span> }
+              </td>
+              <td class="px-3 py-2.5">
+                @switch (s.video) {
+                @case ('ok') { <span class="marca-ok"><app-icono nombre="check" [tam]="14" /></span> }
+                @case ('canal') { <span class="etiqueta border-stone-200 bg-stone-100 text-stone-600">Solo canal</span> }
+                @case ('invalido') { <span class="etiqueta border-orange-200 bg-orange-50 text-orange-700">Enlace inválido</span> }
+                @default { <span class="marca-no">—</span> }
+                }
+              </td>
+              <td class="px-3 py-2.5">
+                @switch (s.pdf) {
+                @case ('ok') { <span class="marca-ok"><app-icono nombre="check" [tam]="14" /></span> }
+                @case ('invalido') { <span class="etiqueta border-orange-200 bg-orange-50 text-orange-700">Enlace inválido</span> }
+                @default { <span class="marca-no">—</span> }
+                }
+              </td>
+              <td class="px-5 py-2.5 text-right">
+                <a class="btn-suave" [routerLink]="['/capitulo', c.info.id]">Vista previa</a>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      } @else {
+      <p class="px-5 py-5 text-sm text-stone-500">Se muestra como «Próximamente» hasta que se cargue</p>
+      }
+    </section>
+    }
+  </div>
+  }
+</div>
