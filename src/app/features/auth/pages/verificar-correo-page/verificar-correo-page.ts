@@ -10,6 +10,7 @@ export class VerificarCorreoPage implements OnInit, OnDestroy {
   private readonly auth = inject(Auth);
   private readonly router = inject(Router);
   readonly user = this.auth.currentUser;
+  readonly envio = this.auth.envioVerificacion;
   readonly remaining = signal(60);
   readonly busy = signal(false);
   readonly message = signal('');

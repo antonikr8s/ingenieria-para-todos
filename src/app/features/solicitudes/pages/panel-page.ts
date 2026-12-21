@@ -1,9 +1,10 @@
-import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { SolicitudesService, Solicitud } from '../../../core/services/solicitudes/solicitudes.service';
-import { CloudinaryService } from '../../../core/services/cloudinary/cloudinary.service';
+import { CloudinaryService, validarImagen } from '../../../core/services/cloudinary/cloudinary.service';
+import { nombreCapitulo } from '../../../core/data/capitulos';
 
 type Filtro = 'Todas' | 'Pendiente' | 'Respondida';
 
@@ -13,12 +14,13 @@ type Filtro = 'Todas' | 'Pendiente' | 'Respondida';
   imports: [CommonModule, FormsModule],
   templateUrl: './panel-page.html',
 })
-export class PanelPage implements OnInit {
+export class PanelPage implements OnInit, OnDestroy {
 
   private solicitudesService = inject(SolicitudesService);
   private cloudinaryService = inject(CloudinaryService);
 
   cargando = signal(true);
+  errorCarga = signal(false);
   solicitudes = signal<Solicitud[]>([]);
   filtroActivo = signal<Filtro>('Todas');
   enviandoRespuesta = signal<string | null>(null);
@@ -30,16 +32,10 @@ export class PanelPage implements OnInit {
   archivosRespuesta = signal<Record<string, File | undefined>>({});
   nombresArchivosRespuesta = signal<Record<string, string | undefined>>({});
 
-  private nombresCapitulos: Record<string, string> = {
-    '1': 'Capítulo 1: Ecuaciones Lineales',
-    '2': 'Capítulo 2: Álgebra de Matrices',
-    '3': 'Capítulo 3: Determinantes',
-    '4': 'Capítulo 4: Espacios Vectoriales',
-  };
+  /** Mensaje de error por solicitud (en lugar de alert) */
+  errores = signal<Record<string, string | undefined>>({});
 
-  nombreCapitulo(capitulo: string): string {
-    return this.nombresCapitulos[capitulo] ?? `Capítulo ${capitulo}`;
-  }
+  readonly nombreCapitulo = nombreCapitulo;
 
   total = computed(() => this.solicitudes().length);
   totalPendientes = computed(() => this.solicitudes().filter(s => s.estado === 'Pendiente').length);
@@ -51,23 +47,34 @@ export class PanelPage implements OnInit {
     return this.solicitudes().filter(s => s.estado === filtro);
   });
 
-  async ngOnInit() {
-    await this.cargarSolicitudes();
+  private dejarDeEscuchar?: () => void;
+
+  ngOnInit() {
+    // En tiempo real: una solicitud nueva aparece sin recargar la página.
+    this.dejarDeEscuchar = this.solicitudesService.escucharTodasLasSolicitudes(
+      todas => {
+        this.solicitudes.set(todas);
+        this.errorCarga.set(false);
+        this.cargando.set(false);
+      },
+      error => {
+        console.error('Error al cargar las solicitudes:', error);
+        this.errorCarga.set(true);
+        this.cargando.set(false);
+      },
+    );
   }
 
-  async cargarSolicitudes() {
-    this.cargando.set(true);
-    try {
-      const todas = await this.solicitudesService.obtenerTodasLasSolicitudes();
-      this.solicitudes.set(todas);
-    } catch (error) {
-      console.error('Error al cargar las solicitudes:', error);
-    }
-    this.cargando.set(false);
+  ngOnDestroy() {
+    this.dejarDeEscuchar?.();
   }
 
   cambiarFiltro(filtro: Filtro) {
     this.filtroActivo.set(filtro);
+  }
+
+  private ponerError(id: string, mensaje: string | undefined) {
+    this.errores.update(actual => ({ ...actual, [id]: mensaje }));
   }
 
   actualizarTextoRespuesta(id: string, texto: string) {
@@ -83,21 +90,16 @@ export class PanelPage implements OnInit {
       return;
     }
 
-    const tiposPermitidos = ['image/jpeg', 'image/png', 'image/jpg'];
-    const maxSize = 10 * 1024 * 1024; // 10 MB
-
-    if (!tiposPermitidos.includes(file.type)) {
-      alert('Solo se permiten imágenes JPG o PNG.');
+    const problema = validarImagen(file);
+    if (problema) {
+      this.ponerError(id, problema);
+      this.archivosRespuesta.update(actual => ({ ...actual, [id]: undefined }));
+      this.nombresArchivosRespuesta.update(actual => ({ ...actual, [id]: undefined }));
       event.target.value = '';
       return;
     }
 
-    if (file.size > maxSize) {
-      alert('La imagen supera el límite de 10 MB.');
-      event.target.value = '';
-      return;
-    }
-
+    this.ponerError(id, undefined);
     this.archivosRespuesta.update(actual => ({ ...actual, [id]: file }));
     this.nombresArchivosRespuesta.update(actual => ({ ...actual, [id]: file.name }));
   }
@@ -106,27 +108,25 @@ export class PanelPage implements OnInit {
     const texto = this.respuestasEnEdicion()[id]?.trim();
     const archivo = this.archivosRespuesta()[id];
 
-    if (!texto) {
-      alert('Debes escribir una respuesta.');
-      return;
-    }
+    if (!texto) return this.ponerError(id, 'Escribe una respuesta');
+    if (!archivo) return this.ponerError(id, 'Adjunta la foto de la resolución');
 
-    if (!archivo) {
-      alert('Debes adjuntar una imagen con la resolución del ejercicio.');
-      return;
-    }
-
+    this.ponerError(id, undefined);
     this.enviandoRespuesta.set(id);
 
     try {
-      const urlSubida = await this.cloudinaryService.subirImagen(archivo);
-      const respuestaImagenUrl = urlSubida ?? undefined;
+      // La foto es obligatoria: si no se sube, la respuesta no se guarda.
+      const respuestaImagenUrl = await this.cloudinaryService.subirImagen(archivo);
+      if (!respuestaImagenUrl) {
+        this.ponerError(id, 'No se pudo subir la foto. Revisa tu conexión e inténtalo de nuevo');
+        return;
+      }
 
       await this.solicitudesService.responderSolicitud(id, texto, respuestaImagenUrl);
-      await this.cargarSolicitudes();
+      // La lista se actualiza sola con la escucha en tiempo real.
     } catch (error) {
       console.error('Error al enviar la respuesta:', error);
-      alert('No se pudo enviar la respuesta. Inténtalo de nuevo.');
+      this.ponerError(id, 'No se pudo enviar la respuesta. Inténtalo de nuevo');
     } finally {
       this.enviandoRespuesta.set(null);
     }

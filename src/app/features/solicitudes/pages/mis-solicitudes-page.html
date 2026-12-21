@@ -65,8 +65,10 @@
         </p>
 
         @if (solicitud.imagen_url) {
-        <img [src]="solicitud.imagen_url" alt="Foto del ejercicio"
-          class="max-w-full rounded-lg border border-stone-200 max-h-48 object-contain mb-3">
+        <a [href]="solicitud.imagen_url" target="_blank" rel="noopener" title="Ver la foto completa" class="block mb-3">
+          <img [src]="solicitud.imagen_url" alt="Foto del ejercicio"
+            class="max-w-full rounded-lg border border-stone-200 max-h-96 object-contain hover:border-stone-500">
+        </a>
         } @else {
         <p class="text-xs text-stone-400 italic mb-3">
           Sin imagen adjunta
@@ -79,8 +81,11 @@
           <p class="break-words text-sm text-blue-900">{{ solicitud.respuesta }}</p>
 
           @if (solicitud.respuestaImagenUrl) {
-          <img [src]="solicitud.respuestaImagenUrl" alt="Imagen de respuesta"
-            class="max-w-full rounded-lg border border-blue-200 max-h-48 object-contain mt-3">
+          <a [href]="solicitud.respuestaImagenUrl" target="_blank" rel="noopener" title="Ver la foto completa" class="block mt-3">
+            <img [src]="solicitud.respuestaImagenUrl" alt="Foto de la resolución"
+              class="max-w-full rounded-lg border border-blue-200 max-h-96 object-contain hover:border-blue-500">
+            <span class="text-xs text-blue-700">Ver la foto completa</span>
+          </a>
           }
         </div>
         }

@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -13,7 +13,7 @@ import { MathRenderPipe } from '../../../../shared/pipes/math-render.pipe';
   imports: [CommonModule, RouterLink, MathRenderPipe],
   templateUrl: './capitulo-page.html',
 })
-export class CapituloPage implements OnInit {
+export class CapituloPage {
   private route = inject(ActivatedRoute);
   private capitulosService = inject(CapitulosService);
 
@@ -24,25 +24,38 @@ export class CapituloPage implements OnInit {
   );
 
   cargando = signal(true);
+  error = signal(false);
   capitulo = signal<Capitulo | null>(null);
 
-  async ngOnInit() {
-    await this.cargarCapitulo();
+  /** Evita que una respuesta lenta de un capítulo anterior pise al actual */
+  private ultimaCarga = 0;
+
+  constructor() {
+    // Angular reutiliza la página al pasar de /capitulo/1 a /capitulo/2:
+    // por eso se recarga cada vez que cambia el id, no solo al iniciar.
+    effect(() => {
+      void this.cargarCapitulo(this.capituloId());
+    });
   }
 
-  async cargarCapitulo() {
+  async cargarCapitulo(id: string) {
+    const carga = ++this.ultimaCarga;
     this.cargando.set(true);
-    const id = this.capituloId();
+    this.error.set(false);
 
     try {
       const data = await this.capitulosService.obtenerCapitulo(id);
+      if (carga !== this.ultimaCarga) return;
       this.capitulo.set(data);
     } catch (error) {
+      if (carga !== this.ultimaCarga) return;
       console.error('Error al cargar el capítulo:', error);
       this.capitulo.set(null);
+      this.error.set(true);
     }
 
     this.cargando.set(false);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
   }
 
   // Navegación tipo "scroll to section" al hacer clic en la tabla de contenido

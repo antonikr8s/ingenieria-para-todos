@@ -14,6 +14,13 @@ service cloud.firestore {
         && request.auth.token.email == 'antoniogordillo.1808@gmail.com';
     }
 
+    // Solo fotos subidas a la cuenta de Cloudinary de IPT (la foto es obligatoria).
+    function isIptImage(url) {
+      return url is string
+        && url.size() <= 500
+        && url.matches('https://res\\.cloudinary\\.com/aanwag7p/image/upload/.+');
+    }
+
     function limitPath(uid) {
       return /databases/$(database)/documents/limitesSolicitudes/$(uid);
     }
@@ -43,10 +50,9 @@ service cloud.firestore {
         && request.resource.data.nombre_estudiante.size() >= 2
         && request.resource.data.nombre_estudiante.size() <= 100
         && request.resource.data.capitulo is string
-        && request.resource.data.capitulo in ['1', '2', '3', '4']
-        && request.resource.data.imagen_url is string
-        && (request.resource.data.imagen_url == ''
-          || request.resource.data.imagen_url.matches('https://res\\.cloudinary\\.com/.*'))
+        // '0' = «No estoy seguro»
+        && request.resource.data.capitulo in ['0', '1', '2', '3', '4']
+        && isIptImage(request.resource.data.imagen_url)
         && request.resource.data.descripcion is string
         && request.resource.data.descripcion.size() >= 10
         && request.resource.data.descripcion.size() <= 5000
@@ -67,7 +73,9 @@ service cloud.firestore {
         ])
         && request.resource.data.estado == 'Respondida'
         && request.resource.data.respuesta is string
+        && request.resource.data.respuesta.size() >= 1
         && request.resource.data.respuesta.size() <= 5000
+        && isIptImage(request.resource.data.respuestaImagenUrl)
         && request.resource.data.fecha_respuesta == request.time;
 
       allow update: if canUseRequests()

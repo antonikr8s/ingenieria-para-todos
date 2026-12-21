@@ -1,4 +1,4 @@
-import { Injectable, computed, inject } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import {
   Auth as FirebaseAuth,
@@ -41,6 +41,9 @@ export class Auth {
 
   isAdmin = computed(() => isAdminUser(this.currentUser()));
 
+  /** Estado del primer correo de verificación tras el registro (se envía en segundo plano). */
+  envioVerificacion = signal<'nada' | 'enviando' | 'enviado' | 'error'>('nada');
+
   setRememberMe(remember: boolean) {
     return setPersistence(
       this.firebaseAuth,
@@ -76,7 +79,15 @@ export class Auth {
   async registerStudent(name: string, email: string, password: string) {
     const credential = await createUserWithEmailAndPassword(this.firebaseAuth, email, password);
     await updateProfile(credential.user, { displayName: name });
-    await this.sendVerification(credential.user);
+    // El correo sale en segundo plano: la página pasa a «Revisa tu correo» sin esperar
+    // a la función de Vercel (antes tardaba unos 2 segundos).
+    this.envioVerificacion.set('enviando');
+    this.sendVerification(credential.user)
+      .then(() => this.envioVerificacion.set('enviado'))
+      .catch(error => {
+        console.error('No se pudo enviar el correo de verificación:', error);
+        this.envioVerificacion.set('error');
+      });
     return credential.user;
   }
 

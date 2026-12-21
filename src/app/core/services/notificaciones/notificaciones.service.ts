@@ -14,19 +14,21 @@ export class NotificacionesService {
   // Cuántas solicitudes del estudiante fueron respondidas y aún no vistas
   respondidasNoVistas = signal(0);
 
+  /** Escucha activa; se cancela al cambiar de sesión para no acumular escuchas. */
+  private dejarDeEscuchar?: () => void;
+
   constructor() {
     authState(this.firebaseAuth).subscribe(user => {
-      if (!user) {
-        this.pendientesAdmin.set(0);
-        this.respondidasNoVistas.set(0);
-        return;
-      }
+      this.dejarDeEscuchar?.();
+      this.dejarDeEscuchar = undefined;
+      this.pendientesAdmin.set(0);
+      this.respondidasNoVistas.set(0);
 
-      if (isAdminUser(user)) {
-        this.escucharPendientesAdmin();
-      } else {
-        this.escucharRespondidasEstudiante(user.uid);
-      }
+      if (!user) return;
+
+      this.dejarDeEscuchar = isAdminUser(user)
+        ? this.escucharPendientesAdmin()
+        : this.escucharRespondidasEstudiante(user.uid);
     });
   }
 
@@ -34,9 +36,11 @@ export class NotificacionesService {
     const peticionesRef = collection(this.firestore, 'peticiones');
     const q = query(peticionesRef, where('estado', '==', 'Pendiente'));
 
-    onSnapshot(q, snapshot => {
-      this.pendientesAdmin.set(snapshot.size);
-    });
+    return onSnapshot(
+      q,
+      snapshot => this.pendientesAdmin.set(snapshot.size),
+      error => console.error('No se pudieron escuchar las solicitudes pendientes:', error),
+    );
   }
 
   private escucharRespondidasEstudiante(uid: string) {
@@ -48,8 +52,10 @@ export class NotificacionesService {
       where('vistoPorEstudiante', '==', false)
     );
 
-    onSnapshot(q, snapshot => {
-      this.respondidasNoVistas.set(snapshot.size);
-    });
+    return onSnapshot(
+      q,
+      snapshot => this.respondidasNoVistas.set(snapshot.size),
+      error => console.error('No se pudieron escuchar tus respuestas:', error),
+    );
   }
 }
