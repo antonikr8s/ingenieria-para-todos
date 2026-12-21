@@ -1,101 +1,136 @@
-<section class="py-8 sm:py-12 px-3 sm:px-4 max-w-4xl mx-auto w-full min-w-0 overflow-x-clip">
+<div class="w-full min-w-0 px-4 py-6 sm:px-8 sm:py-8 xl:px-10">
 
-  <a routerLink="/"
-    class="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-600 transition-all hover:bg-blue-50 hover:text-blue-800 px-3 py-1.5 -ml-3 rounded-md mb-4">
-    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"
-      stroke-width="2.5">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-    </svg>
-    Volver al inicio
-  </a>
+  <app-banner [etiqueta]="'Temario · Capítulo ' + capituloId()" [titulo]="titulo()" [descripcion]="subtitulo()" [icono]="icono()">
+    <ng-container acciones>
+      @if (solucionario(); as s) {
+      <a [href]="s.url" target="_blank" rel="noopener noreferrer" class="btn-blanco"><app-icono nombre="documento" [tam]="16" /> Solucionario</a>
+      }
+      @if (diapositivas(); as d) {
+      <a [href]="d.url" target="_blank" rel="noopener noreferrer" class="btn-transparente"><app-icono nombre="libro" [tam]="16" /> Diapositivas</a>
+      }
+    </ng-container>
+    <app-ilustracion imagen [nombre]="ilustracion()" />
+  </app-banner>
 
   @if (cargando()) {
 
   <div class="flex flex-col items-center justify-center py-20">
     <span class="loading loading-spinner loading-lg text-blue-600"></span>
-    <p class="mt-4 text-stone-600 font-medium">Cargando capítulo...</p>
+    <p class="mt-4 font-medium text-stone-600">Cargando capítulo</p>
   </div>
 
   } @else if (!capitulo()) {
 
-  <div class="card bg-white shadow-md border border-stone-200 p-10 text-center">
+  <section class="rounded-2xl border border-stone-200 bg-white px-6 py-14 text-center shadow-sm">
     @if (error()) {
-    <h1 class="text-2xl font-bold text-stone-800 mb-2">No se pudo cargar el capítulo</h1>
-    <p class="text-stone-600 mb-6">Revisa tu conexión y vuelve a intentarlo</p>
-    <button type="button" (click)="cargarCapitulo(capituloId())" class="btn bg-[#17152b] hover:bg-[#27243d] text-white border-none rounded-full mx-auto">Reintentar</button>
+    <h2 class="mb-2 text-2xl font-bold text-stone-800">No se pudo cargar el capítulo</h2>
+    <p class="mb-6 text-stone-600">Revisa tu conexión y vuelve a intentarlo</p>
+    <button type="button" (click)="cargarCapitulo(capituloId())" class="btn mx-auto rounded-full border-none bg-[#17152b] text-white hover:bg-[#27243d]">Reintentar</button>
     } @else {
-    <p class="text-sm font-semibold uppercase tracking-[0.3em] text-blue-600 mb-2">Capítulo {{ capituloId() }}</p>
-    <h1 class="text-2xl font-bold text-stone-800 mb-2">Próximamente</h1>
+    <div class="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-stone-100 text-stone-500">
+      <app-icono nombre="libro" [tam]="28" />
+    </div>
+    <h2 class="mb-2 text-2xl font-bold text-stone-800">Próximamente</h2>
     <p class="text-stone-600">Estamos preparando la teoría, los ejemplos y los videos de este capítulo</p>
     }
-  </div>
-
-
+  </section>
+  <ng-container *ngTemplateOutlet="paginador" />
 
   } @else {
 
-  <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-800 tracking-tight mb-1 break-words">
-    Capítulo {{ capituloId() }}: {{ capitulo()!.titulo }}
-  </h1>
-  <p class="text-stone-600 mb-8">
-    {{ capitulo()!.descripcion }}
-  </p>
+  <div class="grid items-start gap-7 xl:grid-cols-[minmax(0,1fr)_270px]">
+    <div class="min-w-0">
 
-  <!-- Tabla de contenido -->
-  <div class="card bg-blue-50 border border-blue-200 mb-12">
-    <div class="card-body p-6">
-      <p class="font-semibold text-blue-900 mb-3">Tabla de contenido</p>
+      <!-- Móvil: «Estás en» fijo arriba mientras bajas -->
+      <label class="sticky top-3 z-20 mb-5 flex items-center gap-2.5 rounded-xl border border-stone-300 bg-white py-1.5 pl-3.5 pr-1.5 text-[13px] text-stone-500 shadow-[0_6px_16px_-8px_#1c191733] xl:hidden">
+        Estás en
+        <select class="min-w-0 flex-1 rounded-lg border-0 bg-stone-100 px-2.5 py-2 font-semibold text-stone-900"
+          [value]="actual()" (change)="irASubtema($any($event.target).value)">
+          @for (subtema of capitulo()!.subtemas; track subtema.numero) {
+          <option [value]="subtema.numero">{{ subtema.numero }} {{ subtema.titulo }}</option>
+          }
+        </select>
+      </label>
 
-      <ul class="space-y-2">
-        @for (subtema of capitulo()!.subtemas; track subtema.numero) {
-        <li>
-          <button (click)="irASubtema(subtema.numero)"
-            class="text-blue-700 hover:text-blue-900 hover:underline text-left font-medium">
-            {{ subtema.numero }}. {{ subtema.titulo }}
-          </button>
-        </li>
-        }
-      </ul>
-    </div>
-  </div>
+      @for (subtema of capitulo()!.subtemas; track subtema.numero) {
+      <section [id]="idSubtema(subtema.numero)" class="mb-12 scroll-mt-20">
 
-  <!-- Subtemas -->
-  <div class="space-y-16">
-
-    @for (subtema of capitulo()!.subtemas; track subtema.numero) {
-
-    <div [id]="'subtema-' + subtema.numero.replace('.', '-')" class="scroll-mt-24">
-
-      <h2 class="text-2xl font-bold text-stone-800 mb-4">
-        {{ subtema.numero }} {{ subtema.titulo }}
-      </h2>
-
-      <div class="card bg-white shadow-md border border-stone-200 mb-4">
-        <div class="card-body p-4 sm:p-6 min-w-0">
-          <div class="max-w-full overflow-x-auto overscroll-x-contain text-stone-700" [innerHTML]="subtema.ejemplosTexto | mathRender"></div>
+        <!-- Título fuera de la tarjeta, con icono y descripción corta -->
+        <div class="mb-4 flex items-start gap-3.5">
+          <span class="grid h-[46px] w-[46px] shrink-0 place-items-center rounded-xl border border-stone-200 bg-white text-blue-900 shadow-[0_1px_2px_#1c19170d]">
+            <app-icono [nombre]="infoSubtema(subtema.numero)?.icono ?? 'libro'" [tam]="22" />
+          </span>
+          <div class="min-w-0">
+            <h2 class="break-words text-2xl font-bold text-stone-800">{{ subtema.numero }} {{ subtema.titulo }}</h2>
+            @if (infoSubtema(subtema.numero); as info) {
+            <p class="mt-0.5 text-[14.5px] leading-normal text-stone-500">{{ info.descripcion }}</p>
+            }
+          </div>
         </div>
-      </div>
 
-      <div class="flex flex-wrap gap-4">
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-md sm:p-6">
+          <div class="max-w-full overflow-x-auto overscroll-x-contain text-stone-700" [innerHTML]="subtema.ejemplosTexto | mathRender"></div>
 
-        <a [href]="subtema.youtubeUrl" target="_blank" rel="noopener noreferrer"
-          class="btn h-auto min-h-12 max-w-full whitespace-normal text-center leading-snug bg-red-600 hover:bg-red-700 text-white border-none">
-          ▶ Ver resolución en YouTube
-        </a>
+          @if (video(subtema) || ejercicios(subtema)) {
+          <div class="mt-1 flex flex-wrap gap-2.5 border-t border-stone-200 pt-4">
+            @if (video(subtema); as url) {
+            <a [href]="url" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700">
+              <app-icono nombre="play" [tam]="15" /> Ver video
+            </a>
+            }
+            @if (ejercicios(subtema); as url) {
+            <a [href]="url" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-800 transition-colors hover:border-stone-400 hover:bg-stone-100">
+              <app-icono nombre="documento" [tam]="15" /> Ejercicios (PDF)
+            </a>
+            }
+          </div>
+          }
+        </div>
+      </section>
+      }
 
-        <a [href]="subtema.pdfUrl" target="_blank" rel="noopener noreferrer"
-          class="btn h-auto min-h-12 max-w-full whitespace-normal text-center leading-snug btn-outline text-blue-600 border-blue-600 hover:bg-blue-600 hover:text-white">
-          📄 Descargar ejercicios propuestos
-        </a>
-
-      </div>
-
+      <ng-container *ngTemplateOutlet="paginador" />
     </div>
 
-    }
-
+    <!-- Índice: marca el subtema en el que estás -->
+    <aside class="sticky top-6 hidden max-h-[calc(100vh-48px)] overflow-auto rounded-2xl border border-stone-200 bg-white shadow-sm xl:block">
+      <div class="border-b border-stone-200 px-4 py-3.5">
+        <h2 class="font-bold text-stone-800">En este capítulo</h2>
+        <p class="text-[13px] text-stone-500">{{ capitulo()!.subtemas.length }} subtemas</p>
+      </div>
+      <nav class="p-2.5">
+        @for (subtema of capitulo()!.subtemas; track subtema.numero) {
+        <button type="button" (click)="irASubtema(subtema.numero)"
+          class="flex w-full gap-2.5 rounded-lg border px-2.5 py-2 text-left text-[13.5px] transition-colors"
+          [class]="actual() === subtema.numero
+            ? 'border-stone-300 bg-stone-100 font-semibold text-stone-900 shadow-[inset_3px_0_0_#0b1d47]'
+            : 'border-transparent font-medium text-stone-700 hover:border-stone-200 hover:bg-stone-100'">
+          <span class="min-w-7 font-semibold" [class]="actual() === subtema.numero ? 'text-[#0b1d47]' : 'text-blue-600'">{{ subtema.numero }}</span>
+          {{ subtema.titulo }}
+        </button>
+        }
+      </nav>
+      @if (esEstudiante()) {
+      <div class="px-3.5 pb-4 pt-1">
+        <a routerLink="/sugerir-ejercicio" class="btn-suave w-full justify-center py-2"><app-icono nombre="lapiz" [tam]="15" /> Sugerir un ejercicio</a>
+      </div>
+      }
+    </aside>
   </div>
 
   }
 
-</section>
+  <ng-template #paginador>
+    <div class="mt-6 flex flex-wrap justify-between gap-3">
+      @if (anterior(); as a) {
+      <a [routerLink]="['/capitulo', a.id]" class="btn-suave py-2"><app-icono nombre="atras" [tam]="16" /> Cap. {{ a.id }} · {{ a.titulo }}</a>
+      } @else { <span></span> }
+      @if (siguiente(); as s) {
+      <a [routerLink]="['/capitulo', s.id]" class="btn-suave py-2">Cap. {{ s.id }} · {{ s.titulo }} <app-icono nombre="flecha" [tam]="16" /></a>
+      }
+    </div>
+  </ng-template>
+
+</div>

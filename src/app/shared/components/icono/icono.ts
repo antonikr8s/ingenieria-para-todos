@@ -24,6 +24,23 @@ const ICONOS = {
   lista: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
   abajo: 'm6 9 6 6 6-6',
   libro: 'M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20',
+  play: 'M6 3 20 12 6 21Z',
+  atras: 'M19 12H5M12 19l-7-7 7-7',
+  // Iconos de los subtemas (prototipo v4)
+  sistema: 'M3 18 21 6M3 8l18 10M12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2',
+  matriz: 'M7 4H4v16h3M17 4h3v16h-3M9 9h.01M12 9h.01M15 9h.01M9 15h.01M12 15h.01M15 15h.01',
+  filas: 'M7 4H4v16h3M17 4h3v16h-3M9 8h6M9 12h6M9 16h2',
+  vector: 'M4 20 18 6M11 6h7v7',
+  vectores: 'M4 20 19 15M4 20 9 5m6 7 4 3-3 4M6 6l3-1 1 3',
+  axb: 'M3 8h6M3 12h6M3 16h6M12 12h3M18 7v10',
+  solucion: 'M3 17c4-1 6-6 9-6s5 4 9 3M12 9a2 2 0 1 0 0 4 2 2 0 1 0 0-4',
+  red: 'M5 4a2 2 0 1 0 0 4 2 2 0 1 0 0-4M19 4a2 2 0 1 0 0 4 2 2 0 1 0 0-4M12 16a2 2 0 1 0 0 4 2 2 0 1 0 0-4M7 6h10M6 8l5 8M18 8l-5 8',
+  transformacion: 'M4 8h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1M12 11.5h5m-2-2.5 2.5 2.5L15 14m4 1 3-7',
+  inversa: 'M7 4H4v16h3M17 4h3v16h-3M14 8h3M15.5 8V6M9 14l4 4M13 14l-4 4',
+  bloques: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1M4 11h16M11 4v16',
+  lu: 'M4 4v16h16Z',
+  determinante: 'M6 4v16M18 4v16M9 9h6M9 15h6',
+  volumen: 'M4 9l5-4h11v11l-5 4H4zM4 9h11v11M15 9l5-4',
 } as const;
 
 export type NombreIcono = keyof typeof ICONOS;
