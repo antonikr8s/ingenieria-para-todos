@@ -8,7 +8,6 @@ import { Banner } from '../../../shared/components/banner/banner';
 import { Icono } from '../../../shared/components/icono/icono';
 import { Ilustracion } from '../../../shared/components/ilustracion/ilustracion';
 import { VisorFoto } from '../../../shared/components/solicitud/visor-foto';
-import { HojaSolicitud } from '../../../shared/components/solicitud/hoja-solicitud';
 import { ResponderSolicitud } from '../../../shared/components/solicitud/responder-solicitud';
 import { aFecha, codigoSolicitud, tiempoDesde, tiempoMedioRespuesta } from '../../../shared/components/solicitud/solicitud-util';
 
@@ -18,7 +17,7 @@ interface Actividad { texto: string; quien: string; fecha: Date; tipo: 'envio' |
 @Component({
   selector: 'app-panel-page',
   standalone: true,
-  imports: [DatePipe, RouterLink, Banner, Icono, Ilustracion, VisorFoto, HojaSolicitud, ResponderSolicitud],
+  imports: [DatePipe, RouterLink, Banner, Icono, Ilustracion, VisorFoto, ResponderSolicitud],
   templateUrl: './panel-page.html',
 })
 export class PanelPage implements OnInit, OnDestroy {
@@ -30,7 +29,6 @@ export class PanelPage implements OnInit, OnDestroy {
   solicitudes = signal<Solicitud[]>([]);
 
   foto = signal<{ src: string; titulo: string } | null>(null);
-  hoja = signal<Solicitud | null>(null);
   responder = signal<Solicitud | null>(null);
 
   readonly nombreCapitulo = nombreCapitulo;

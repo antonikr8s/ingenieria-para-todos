@@ -1,6 +1,7 @@
 import { Component, inject, signal, computed, OnInit, OnDestroy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { SolicitudesService, Solicitud } from '../../../core/services/solicitudes/solicitudes.service';
 import { CAPITULOS, CAPITULO_NO_SEGURO, nombreCapitulo } from '../../../core/data/capitulos';
@@ -8,7 +9,6 @@ import { Banner } from '../../../shared/components/banner/banner';
 import { Icono, NombreIcono } from '../../../shared/components/icono/icono';
 import { Ilustracion } from '../../../shared/components/ilustracion/ilustracion';
 import { VisorFoto } from '../../../shared/components/solicitud/visor-foto';
-import { HojaSolicitud } from '../../../shared/components/solicitud/hoja-solicitud';
 import { ResponderSolicitud } from '../../../shared/components/solicitud/responder-solicitud';
 import { aFecha, codigoSolicitud, tiempoDesde } from '../../../shared/components/solicitud/solicitud-util';
 
@@ -18,7 +18,7 @@ type Filtro = 'Todas' | 'Pendiente' | 'Respondida';
 @Component({
   selector: 'app-tutor-solicitudes-page',
   standalone: true,
-  imports: [DatePipe, Banner, Icono, Ilustracion, VisorFoto, HojaSolicitud, ResponderSolicitud],
+  imports: [DatePipe, RouterLink, Banner, Icono, Ilustracion, VisorFoto, ResponderSolicitud],
   templateUrl: './tutor-solicitudes-page.html',
 })
 export class TutorSolicitudesPage implements OnInit, OnDestroy {
@@ -36,7 +36,6 @@ export class TutorSolicitudesPage implements OnInit, OnDestroy {
   buscar = signal('');
 
   foto = signal<{ src: string; titulo: string } | null>(null);
-  hoja = signal<Solicitud | null>(null);
   responder = signal<Solicitud | null>(null);
 
   readonly filtros: { valor: Filtro; texto: string; icono: NombreIcono }[] = [
@@ -73,9 +72,15 @@ export class TutorSolicitudesPage implements OnInit, OnDestroy {
 
   private dejarDeEscuchar?: () => void;
 
+  constructor() {
+    // «?estado=Pendiente» (campana, tarjetas del panel) cambia la pestaña aunque ya estés en esta página
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      const estado = params.get('estado');
+      this.filtro.set(estado === 'Pendiente' || estado === 'Respondida' ? estado : 'Todas');
+    });
+  }
+
   ngOnInit() {
-    const estado = this.route.snapshot.queryParamMap.get('estado');
-    if (estado === 'Pendiente' || estado === 'Respondida') this.filtro.set(estado);
 
     this.dejarDeEscuchar = this.solicitudesService.escucharTodasLasSolicitudes(
       todas => {

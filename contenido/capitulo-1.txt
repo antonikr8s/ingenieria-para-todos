@@ -1,0 +1,514 @@
+=================
+seccion 1.1
+=================
+
+$\textbf{Ejemplo 1:}$ Resuelva el sistema.
+$$
+\begin{align*}
+-4x_1 + 5x_2 + 9x_3 &= -9 \\
+2x_2 - 8x_3 &= 8 \\
+x_1 - 2x_2 + x_3 &= 0 
+\end{align*}
+$$
+
+[PREGUNTAS]
+DOS PREGUNTAS FUNDAMENTALES ACERCA DE UN SISTEMA LINEAL
+
+1. ¿El sistema es consistente, es decir, al menos existe una solución?
+
+2. Si existe una solución, ¿solo hay una, es decir, la solución es única?
+[/PREGUNTAS]
+
+$\textbf{Ejemplo 2:}$ Determine si el siguiente sistema es consistente.
+$$
+\begin{align*}
+x_1 - 2x_2 + x_3 &= 0 \\
+2x_2 - 8x_3 &= 8 \\
+-4x_1 + 5x_2 + 9x_3 &= -9
+\end{align*}
+$$
+
+$\textbf{Ejemplo 3:}$ Determine si el siguiente sistema es consistente.
+$$
+\begin{align*}
+x_2 - 4x_3 &= 8 \\
+2x_1 - 3x_2 + 2x_3 &= 1 \\
+5x_1 - 8x_2 + 7x_3 &= 1
+\end{align*}
+$$
+
+$$\textbf{PROBLEMAS DE PRACTICA}$$
+
+$\textbf{1.}$ Exprese con palabras la siguiente operación elemental de fila que debe efectuarse en el sistema para resolverlo. [En a) es posible más de una respuesta].
+
+$\textbf{a)}$
+$$
+\begin{align*}
+x_1 + 4x_2 - 2x_3 + 9x_4 &= 12 \\
+x_2 - 7x_3 + 2x_4 &= -4 \\
+5x_3 - x_4 &= 7 \\
+x_3 + 3x_4 &= -5
+\end{align*}
+$$
+
+$\textbf{b)}$
+$$
+\begin{align*}
+x_1 + 4x_2 - 2x_3 + 8x_4 &= 12 \\
+x_2 - 7x_3 + 2x_4 &= -4 \\
+5x_3 - x_4 &= 7 \\
+x_3 + 3x_4 &= -5
+\end{align*}
+$$
+
+$\textbf{2.}$  La matriz aumentada de un sistema lineal se transformó, mediante operaciones de fila, en la forma que se indica a continuación. Determine si el sistema es consistente.
+$$
+\begin{bmatrix}
+1 & 5 & 2 & -6 \\
+0 & 4 & -7 & 2 \\
+0 & 0 & 5 & 0
+\end{bmatrix}
+$$
+
+$\textbf{3.}$ ¿(3, 4, 2) es una solución para el siguiente sistema?
+$$
+\begin{align*}
+5x_1 - x_2 + 2x_3 &= 7 \\
+-2x_1 + 6x_2 + 9x_3 &= 0 \\
+-7x_1 + 5x_2 - 3x_3 &= -7
+\end{align*}
+$$
+
+$\textbf{4.}$ ¿Para qué valores de h y k es consistente el siguiente sistema?
+$$
+\begin{align*}
+2x_1 - x_2 &= h \\
+-6x_1 + 3x_2 &= k
+\end{align*}
+$$
+
+=================
+seccion 1.2
+=================
+
+[DEFINICION]
+$\textbf{DEFINICION: }$ El primer elemento no nulo de cada fila se le llama $\textbf{pivote}$. El rango es el número de pivotes de la matriz.
+[/DEFINICION]
+
+[PREGUNTAS]
+$\textbf{Forma Escalonada}$
+1. Todas las filas con elementos distintos de cero están ubicadas arriba de las filas que solo contienen ceros.
+2. Cada pivote está más a la derecha que el de la fila superior.
+3. Todos los elementos debajo de cada pivote son ceros.
+
+$\textbf{Forma Escalonada Reducida}$
+4. Cada pivote vale exactamente 1.
+5. Cada pivote es el único número diferente de cero en su columna (ceros arriba y abajo).
+[/PREGUNTAS]
+
+$\textbf{Ejemplo 1:}$ Identifica cuál de las siguientes matrices está en forma escalonada y cuál está en forma escalonada reducida. Justifica tu respuesta indicando cuáles de las condiciones anteriores cumple cada matriz.
+
+Matriz A:
+$$
+A =
+\begin{bmatrix}
+2 & -3 & 2 & | & 1 \\
+0 & 1 & -4 & | & 8 \\
+0 & 0 & \frac{5}{2} & | & 3
+\end{bmatrix}
+$$
+
+Matriz B:
+$$
+B =
+\begin{bmatrix}
+1 & 0 & 0 & | & 29 \\
+0 & 1 & 0 & | & 16 \\
+0 & 0 & 1 & | & 3
+\end{bmatrix}
+$$
+
+
+[TEOREMA]$\textbf{TEOREMA 1: }$ Cada matriz tiene una sola forma escalonada reducida posible. Aunque dos personas usen pasos diferentes (o en distinto orden) para simplificar la misma matriz, si ambas la reducen por completo, van a llegar exactamente al mismo resultado final. En cambio, la forma escalonada normal (no reducida) sí puede variar de persona a persona.
+[/TEOREMA]
+
+[DEFINICION]
+$\textbf{DEFINICION: }$ Una $\textbf{posición pivote}$ es la coordenada exacta (fila, columna) donde se encuentra un pivote en la matriz. Una $\textbf{columna pivote}$ es toda la columna de la matriz original que contiene una posición pivote. 
+[/DEFINICION]
+
+$\textbf{Ejemplo 2:}$ Reduzca por filas la matriz A que se muestra a continuación hasta la forma escalonada, y localice las columnas pivote de A.
+$$
+A = \begin{bmatrix}
+0 & -3 & -6 & 4 & 9 \\
+-1 & -2 & -1 & 3 & 1 \\
+-2 & -3 & 0 & 3 & -1 \\
+1 & 4 & 5 & -9 & -7
+\end{bmatrix}
+$$
+
+$\textbf{Ejemplo 3:}$ Aplique operaciones elementales de fila para transformar la siguiente matriz a la forma escalonada y, luego, a la forma escalonada reducida:
+$$
+A = \begin{bmatrix}
+0 & 3 & -6 & 6 & 4 & -5\\
+3 & -7 & 8 & -5 & 8 & 9\\
+3 & -9 & 12 & -9 & 6 & 15
+\end{bmatrix}
+$$
+
+[DEFINICION]
+$\textbf{DEFINICION: }$ Una $\textbf{variable libre}$ es aquella que no tiene pivote y puede tomar cualquier valor; las demás variables dependen de ella. Si le asignamos un valor a la variable libre, este valor se denomina $\textbf{parámetro}$.
+[/DEFINICION]
+
+$\textbf{Ejemplo 4:}$ Encuentre la solución general del sistema lineal cuya matriz aumentada se redujo a:
+$$
+A = \begin{bmatrix}
+1 & 6 & 2 & -5 & -2 & -4\\
+0 & 0 & 2 & -8 & -1 & 3\\
+0 & 0 & 0 & 0 & 1 & 7
+\end{bmatrix}
+$$
+
+[PREGUNTAS]
+Existen cinco variables porque la matriz aumentada tiene seis columnas. Ahora el sistema asociado es :
+
+$$
+\begin{align*}
+x_1 + 6x_2 + 3x_4 &= 0 \\
+x_3 - 4x_4 &= 5 \\
+x_5 &= 7
+\end{align*}
+$$
+
+Las columnas pivote de la matriz son 1, 3 y 5, así que las variables básicas son $x_1$, $x_3$ y $x_5$. Las variables restantes, $x_2$ y $x_4$, deben ser libres. Se despejan las variables básicas para obtener la solución general:
+$$
+\begin{cases}
+x_1 = -6x_2 - 3x_4 \\
+x_2 \text{ es libre} \\
+x_3 = 5 + 4x_4 \\
+x_4 \text{ es libre} \\
+x_5 = 7
+\end{cases}
+$$
+[/PREGUNTAS]
+
+$\textbf{Ejemplo 5:}$ Determine la existencia y unicidad de las soluciones del sistema 
+$$
+\begin{align*}
+3x_2 - 6x_3 + 6x_4 + 4x_5 &= -5 \\
+3x_1 - 7x_2 + 8x_3 - 5x_4 + 8x_5 &= 9 \\
+3x_1 - 9x_2 + 12x_3 - 9x_4 + 6x_5 &= 15
+\end{align*}
+$$
+
+[TEOREMA]
+$\textbf{TEOREMA 2: }$ Un sistema tiene solución (es consistente) si al resolver la matriz no genera ninguna contradicción matemática. La fila $\left[0\quad 0\quad \dots\quad 0\mid b\right]$ representa la ecuación $0=b$, lo cual es imposible. Si la última columna de la matriz es un pivote, forzosamente crea esta ecuación falsa, haciendo que el sistema no tenga solución.
+[/TEOREMA]
+
+[PREGUNTAS]
+Si un sistema lineal es consistente, entonces el conjunto solución contiene:
+
+$\textbf{1. Una única solución}$, cuando no existen variables libres. El sistema se llama $\textbf{determinado}$.
+
+$\textbf{2. Una infinidad de soluciones}$, cuando existe al menos una variable libre. El sistema se llama $\textbf{indeterminado}$.
+[/PREGUNTAS]
+
+$$\textbf{PROBLEMAS DE PRACTICA}$$
+
+$\textbf{1.}$ Encuentre la solución general del sistema lineal cuya matriz aumentada es 
+$$
+\begin{bmatrix}
+1 & -3 & -5 & 0 \\
+0 & 1 & 1 & 3
+\end{bmatrix}
+$$
+
+$\textbf{2.}$ Obtenga la solución general del sistema 
+$$
+\begin{align*}
+x_1 - 2x_2 - x_3 + 3x_4 &= 0 \\
+-2x_1 + 4x_2 + 5x_3 - 5x_4 &= 3 \\
+3x_1 - 6x_2 - 6x_3 + 8x_4 &= 2
+\end{align*}
+$$
+
+=================
+seccion 1.3
+=================
+
+$\textbf{Ejemplo 1:}$ A partir de $\mathbf{u} = \begin{bmatrix} 1 \\ -2 \end{bmatrix}$ y $\mathbf{v} = \begin{bmatrix} 2 \\ -5 \end{bmatrix}$, encuentre $4\mathbf{u}$, $(-3)\mathbf{v}$, y $4\mathbf{u} + (-3)\mathbf{v}$.
+
+$\textbf{Ejemplo 2:}$ Los vectores $\mathbf{u} = \begin{bmatrix} 2 \\ 2 \end{bmatrix}$, $\mathbf{v} = \begin{bmatrix} -6 \\ 1 \end{bmatrix}$ y $\mathbf{u} + \mathbf{v} = \begin{bmatrix} -4 \\ 3 \end{bmatrix}$ se muestran en la figura 2.
+
+$\textbf{Ejemplo 3:}$ Sea $\mathbf{u} = \begin{bmatrix} 3 \\ -1 \end{bmatrix}$. En una gráfica muestre los vectores $\mathbf{u}$, $2\mathbf{u}$ y $-\frac{2}{3}\mathbf{u}$.
+
+$\textbf{Ejemplo 4:}$ La figura 8 identifica combinaciones lineales seleccionadas de $\mathbf{v}_1 = \begin{bmatrix} -1 \\ 1 \end{bmatrix}$ y $\mathbf{v}_2 = \begin{bmatrix} 2 \\ 1 \end{bmatrix}$.
+
+(Observe que los conjuntos de líneas paralelas de la rejilla están trazados mediante múltiplos enteros de $\mathbf{v}_1$ y $\mathbf{v}_2$). Estime las combinaciones lineales de $\mathbf{v}_1$ y $\mathbf{v}_2$ que generan los vectores $\mathbf{u}$ y $\mathbf{w}$.
+
+$\textbf{Ejemplo 5:}$ Sean $\mathbf{a}_1 = \begin{bmatrix} 1 \\ -2 \\ -5 \end{bmatrix}$, $\mathbf{a}_2 = \begin{bmatrix} 2 \\ 5 \\ 6 \end{bmatrix}$ y $\mathbf{b} = \begin{bmatrix} 7 \\ 4 \\ -3 \end{bmatrix}$. Determine si $\mathbf{b}$ se puede generar (o escribir) como una combinación lineal de $\mathbf{a}_1$ y $\mathbf{a}_2$. Es decir, determine si existen pesos $x_1$ y $x_2$ tales que
+$$
+x_1\mathbf{a}_1 + x_2\mathbf{a}_2 = \mathbf{b}
+$$
+
+$\textbf{Ejemplo 6:}$ Sean $\mathbf{a}_1 = \begin{bmatrix} 1 \\ -2 \\ 3 \end{bmatrix}$, $\mathbf{a}_2 = \begin{bmatrix} 5 \\ -13 \\ -3 \end{bmatrix}$ y $\mathbf{b} = \begin{bmatrix} -3 \\ 8 \\ 1 \end{bmatrix}$. Entonces Gen $\{\mathbf{a}_1, \mathbf{a}_2\}$ es un plano que pasa por el origen en $\mathbb{R}^3.$ ¿Está $\mathbf{b}$ en ese plano?
+
+$\textbf{Ejemplo 7:}$ Una empresa fabrica dos productos. Para obtener $\$1.00$ del producto B, la empresa gasta $\$0.45$ en materiales, $\$0.25$ en mano de obra y $\$0.15$ por concepto de costos indirectos. Para obtener $\$1.00$ del producto C, la empresa gasta $\$0.40$ en materiales, $\$0.30$ en mano de obra y $\$0.15$ en costos indirectos. Sean
+
+$$\mathbf{b} = \begin{bmatrix} .45 \\ .25 \\ .15 \end{bmatrix} \quad \text{y} \quad \mathbf{c} = \begin{bmatrix} .40 \\ .30 \\ .15 \end{bmatrix}$$
+
+Entonces $\mathbf{b}$ y $\mathbf{c}$ representan los "costos por dólar de ingreso" para los dos productos.
+
+$\textbf{a)}$ ¿Qué interpretación económica puede darse al vector $100\mathbf{b}$?
+
+$\textbf{b)}$ Suponga que la empresa desea fabricar $x_1$ dólares del producto B y $x_2$ dólares del producto C. Dé un vector que describa los diversos costos que tendrá que enfrentar la empresa (por materiales, mano de obra y gastos indirectos).
+
+$$\textbf{PROBLEMAS DE PRACTICA}$$
+
+$\textbf{1.}$ Demuestre que $\textbf{u+v = v+u}$ para cualquier $\textbf{u}$ y $\textbf{v}$ en  $\mathbb{R}^n$
+
+$\textbf{2.}$ Obtenga el valor o los valores de h para que $\textbf{y}$ esté en Gen {$\textbf{v1}$, $\textbf{v2}$, $\textbf{v3}$} si 
+$\mathbf{v}_1 = \begin{bmatrix} 1 \\ -1 \\ -2 \end{bmatrix}$, $\mathbf{v}_2 = \begin{bmatrix} 5 \\ -4 \\ -7 \end{bmatrix}$, $\mathbf{v}_3 = \begin{bmatrix} -3 \\ 1 \\ 0 \end{bmatrix}$ y $\mathbf{y} = \begin{bmatrix} -4 \\ 3 \\ h \end{bmatrix}$
+
+=================
+seccion 1.4
+=================
+
+$\textbf{Ejemplo 1:}$ Calcule
+$$
+\begin{bmatrix} 
+    1 & \phantom{-}2 & -1 \\ 
+    0 & -5 & \phantom{-}3 
+\end{bmatrix}
+\begin{bmatrix} 
+    4 \\ 
+    3 \\ 
+    7 
+\end{bmatrix}
+$$
+
+$\textbf{Ejemplo 2:}$ Para $\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3$ en $\mathbb{R}^m$, escriba la combinación lineal $3\mathbf{v}_1 - 5\mathbf{v}_2 + 7\mathbf{v}_3$ como una matriz por un vector.
+
+$\textbf{Ejemplo 3:}$ Sean $A = \begin{bmatrix} \phantom{-}1 & \phantom{-}3 & \phantom{-}4 \\ -4 & \phantom{-}2 & -6 \\ -3 & -2 & -7 \end{bmatrix}$ y $\mathbf{b} = \begin{bmatrix} b_1 \\ b_2 \\ b_3 \end{bmatrix}$. ¿La ecuación $A\mathbf{x} = \mathbf{b}$ es consistente para todas las posibles $b_1, b_2, b_3$?
+
+$\textbf{Ejemplo 4:}$ Calcule $A\mathbf{x}$, donde $A = \begin{bmatrix} \phantom{-}2 & \phantom{-}3 & \phantom{-}4 \\ -1 & \phantom{-}5 & -3 \\ \phantom{-}6 & -2 & \phantom{-}8 \end{bmatrix}$ y $\mathbf{x} = \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix}$.
+
+$\textbf{Ejemplo 5:}$ Calcule
+
+$$
+\begin{aligned}
+&a) \quad \begin{bmatrix} 1 & \phantom{-}2 & -1 \\ 0 & -5 & \phantom{-}3 \end{bmatrix} \begin{bmatrix} 4 \\ 3 \\ 7 \end{bmatrix} \\[1.5em]
+&b) \quad \begin{bmatrix} \phantom{-}2 & -3 \\ \phantom{-}8 & \phantom{-}0 \\ -5 & \phantom{-}2 \end{bmatrix} \begin{bmatrix} 4 \\ 7 \end{bmatrix} \\[1.5em]
+&c) \quad \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 1 \end{bmatrix} \begin{bmatrix} r \\ s \\ t \end{bmatrix}
+\end{aligned}
+$$
+
+$$\textbf{PROBLEMAS DE PRACTICA}$$
+
+$\textbf{1.}$ Sean $A = \begin{bmatrix} \phantom{-}1 & \phantom{-}5 & -2 & \phantom{-}0 \\ -3 & \phantom{-}1 & \phantom{-}9 & -5 \\ \phantom{-}4 & -8 & -1 & \phantom{-}7 \end{bmatrix}$, $\mathbf{p} = \begin{bmatrix} \phantom{-}3 \\ -2 \\ \phantom{-}0 \\ -4 \end{bmatrix}$ y $\mathbf{b} = \begin{bmatrix} -7 \\ \phantom{-}9 \\ \phantom{-}0 \end{bmatrix}$. Es posible demostrar que $\mathbf{p}$ es una solución de $A\mathbf{x} = \mathbf{b}$. Con base en este hecho, presente a $\mathbf{b}$ como una combinación lineal específica de las columnas de $A$.
+$\textbf{2.}$ Sean $A = \begin{bmatrix} 2 & 5 \\ 3 & 1 \end{bmatrix}$, $\mathbf{u} = \begin{bmatrix} \phantom{-}4 \\ -1 \end{bmatrix}$ y $\mathbf{v} = \begin{bmatrix} -3 \\ \phantom{-}5 \end{bmatrix}$. Compruebe el teorema $5a)$ en este caso mediante el cálculo de $A(\mathbf{u} + \mathbf{v})$ y $A\mathbf{u} + A\mathbf{v}$.
+
+=================
+seccion 1.5
+=================
+
+$\textbf{Ejemplo 1:}$ Determine si el siguiente sistema homogéneo tiene una solución no trivial. Luego, describa el conjunto solución.
+
+$$
+\begin{align*}
+\phantom{-}3x_1 + 5x_2 - 4x_3 &= 0 \\
+-3x_1 - 2x_2 + 4x_3 &= 0 \\
+\phantom{-}6x_1 + \phantom{5}x_2 - 8x_3 &= 0
+\end{align*}
+$$
+
+$\textbf{Ejemplo 2:}$ Una sola ecuación lineal puede tratarse como un sencillo sistema de ecuaciones. Describa todas las soluciones del “sistema” homogéneo
+$$
+10x_1 - 3x_2 - 2x_3 = 0
+$$
+
+$\textbf{Ejemplo 3:}$ Describa todas las soluciones de $A\mathbf{x} = \mathbf{b}$, donde
+$$
+A = \begin{bmatrix} \phantom{-}3 & \phantom{-}5 & -4 \\ -3 & -2 & \phantom{-}4 \\ \phantom{-}6 & \phantom{-}1 & -8 \end{bmatrix} \quad \text{y} \quad \mathbf{b} = \begin{bmatrix} \phantom{-}7 \\ -1 \\ -4 \end{bmatrix}
+$$
+
+
+$$\textbf{PROBLEMAS DE PRACTICA}$$
+
+$\textbf{1.}$ Cada una de las siguientes ecuaciones determina un plano en $\mathbb{R}^3$. ¿Se intersecan los dos planos? Si es así, describa su intersección
+
+$$
+\begin{align*}
+\phantom{2}x_1 + 4x_2 - 5x_3 &= 0 \\
+2x_1 - \phantom{4}x_2 + 8x_3 &= 9
+\end{align*}
+$$
+
+$\textbf{2.}$ Escriba la solución general de $10x_1 - 3x_2 - 2x_3 = 7$ en forma vectorial paramétrica, y relacione el conjunto solución con el obtenido en el ejemplo 2.
+
+=================
+seccion 1.6
+=================
+
+Próximamente...
+
+=================
+seccion 1.7
+=================
+
+$\textbf{Ejemplo 1:} \quad$ Sean $\mathbf{v}_1 = \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}$, $\mathbf{v}_2 = \begin{bmatrix} 4 \\ 5 \\ 6 \end{bmatrix}$ y $\mathbf{v}_3 = \begin{bmatrix} 2 \\ 1 \\ 0 \end{bmatrix}$.
+
+$a)$ Determine si el conjunto $\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3\}$ es linealmente independiente.
+
+$b)$ Si es posible, encuentre una relación de dependencia lineal entre $\mathbf{v}_1, \mathbf{v}_2$ y $\mathbf{v}_3$.
+
+[PREGUNTAS]
+Las columnas de una matriz A son linealmente independientes si y solo si la ecuación Ax=0 tiene solo la solución trivial.
+[/PREGUNTAS]
+
+
+$\textbf{Ejemplo 2:}$ Determine si las columnas de la matriz $A = \begin{bmatrix} 0 & 1 & \phantom{-}4 \\ 1 & 2 & -1 \\ 5 & 8 & \phantom{-}0 \end{bmatrix}$ son linealmente independientes.
+
+$\textbf{Ejemplo 3:}$ Determine si los siguientes conjuntos de vectores son linealmente independientes. $$ a) \quad \mathbf{v}_1 = \begin{bmatrix} 3 \\ 1 \end{bmatrix}, \mathbf{v}_2 = \begin{bmatrix} 6 \\ 2 \end{bmatrix} \qquad \qquad b) \quad \mathbf{v}_1 = \begin{bmatrix} 3 \\ 2 \end{bmatrix}, \mathbf{v}_2 = \begin{bmatrix} 6 \\ 2 \end{bmatrix} $$ 
+
+$\textbf{Ejemplo 4:}$ Sean $\mathbf{u} = \begin{bmatrix} 3 \\ 1 \\ 0 \end{bmatrix}$ y $\mathbf{v} = \begin{bmatrix} 1 \\ 6 \\ 0 \end{bmatrix}$. Describa el conjunto generado por $\mathbf{u}$ y $\mathbf{v}$, y explique por qué un vector $\mathbf{w}$ está en Gen $\{\mathbf{u}, \mathbf{v}\}$ si y solo si $\{\mathbf{u}, \mathbf{v}, \mathbf{w}\}$ es linealmente dependiente.
+
+[TEOREMA]
+$\textbf{TEOREMA 8: }$ Si un conjunto contiene más vectores que entradas en cada vector, entonces el conjunto es linealmente dependiente. Es decir, cualquier conjunto $\{\mathbf{v}_1, \dots, \mathbf{v}_p\}$ en $\mathbb{R}^n$ es linealmente dependiente si $p > n$.
+[/TEOREMA] 
+
+$$
+\begin{array}{cc}
+ & p \\
+n & \begin{bmatrix} 
+* & * & * & * & * \\ 
+* & * & * & * & * \\ 
+* & * & * & * & * 
+\end{bmatrix}
+\end{array}
+$$
+
+$\textbf{FIGURA 3:}$ Si $p > n$, las columnas son linealmente dependientes.
+
+
+$\textbf{Ejemplo 5:}$ Los vectores $\begin{bmatrix} 2 \\ 1 \end{bmatrix}, \begin{bmatrix} \phantom{-}4 \\ -1 \end{bmatrix}, \begin{bmatrix} -2 \\ \phantom{-}2 \end{bmatrix}$ son linealmente dependientes de acuerdo con el teorema 8, ya que hay tres vectores en el conjunto y solamente existen dos entradas en cada vector. Sin embargo, observe que ninguno de los vectores es un múltiplo de alguno de los otros. 
+
+[TEOREMA]
+$\textbf{TEOREMA 9: }$ Si un conjunto $S = \{\mathbf{v}_1, \dots, \mathbf{v}_p\}$ en $\mathbb{R}^n$ contiene al vector cero, entonces el conjunto es linealmente dependiente.
+[/TEOREMA]
+
+$\textbf{Ejemplo 6:}$ Por inspección, determine si el conjunto dado es linealmente dependiente.
+
+$$
+a) \quad \begin{bmatrix} 1 \\ 7 \\ 6 \end{bmatrix}, \begin{bmatrix} 2 \\ 0 \\ 9 \end{bmatrix}, \begin{bmatrix} 3 \\ 1 \\ 5 \end{bmatrix}, \begin{bmatrix} 4 \\ 1 \\ 8 \end{bmatrix} \qquad b) \quad \begin{bmatrix} 2 \\ 3 \\ 5 \end{bmatrix}, \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}, \begin{bmatrix} 1 \\ 1 \\ 8 \end{bmatrix} \qquad c) \quad \begin{bmatrix} -2 \\ \phantom{-}4 \\ \phantom{-}6 \\ 10 \end{bmatrix}, \begin{bmatrix} \phantom{-}3 \\ -6 \\ -9 \\ 15 \end{bmatrix}
+$$
+
+
+$$\textbf{PROBLEMAS DE PRACTICA}$$
+
+Sean $\mathbf{u} = \begin{bmatrix} \phantom{-}3 \\ \phantom{-}2 \\ -4 \end{bmatrix}, \mathbf{v} = \begin{bmatrix} -6 \\ \phantom{-}1 \\ \phantom{-}7 \end{bmatrix}, \mathbf{w} = \begin{bmatrix} \phantom{-}0 \\ -5 \\ \phantom{-}2 \end{bmatrix}$ y $\mathbf{z} = \begin{bmatrix} \phantom{-}3 \\ \phantom{-}7 \\ -5 \end{bmatrix}$.
+
+$\textbf{1.}$ Determine si los siguientes conjuntos son linealmente independientes y explique por qué: $\{\mathbf{u}, \mathbf{v}\}, \{\mathbf{u}, \mathbf{w}\}, \{\mathbf{u}, \mathbf{z}\}, \{\mathbf{v}, \mathbf{w}\}, \{\mathbf{v}, \mathbf{z}\}$ y $\{\mathbf{w}, \mathbf{z}\}$.
+
+$\textbf{2.}$ ¿Las respuestas al problema 1 implican que $\{\mathbf{u}, \mathbf{v}, \mathbf{w}, \mathbf{z}\}$ es linealmente independiente?
+
+$\textbf{3.}$ Para determinar si $\{\mathbf{u}, \mathbf{v}, \mathbf{w}, \mathbf{z}\}$ es linealmente dependiente, ¿es aconsejable comprobar si, por ejemplo, $\mathbf{w}$ es una combinación lineal de $\mathbf{u}, \mathbf{v}$ y $\mathbf{z}$?
+
+$\textbf{4.}$ ¿El conjunto $\{\mathbf{u}, \mathbf{v}, \mathbf{w}, \mathbf{z}\}$ es linealmente dependiente?
+
+=================
+seccion 1.8
+=================
+
+$\textbf{Ejemplo 1:}$ Sean $A = \begin{bmatrix} \phantom{-}1 & -3 \\ \phantom{-}3 & \phantom{-}5 \\ -1 & \phantom{-}7 \end{bmatrix}, \mathbf{u} = \begin{bmatrix} \phantom{-}2 \\ -1 \end{bmatrix}, \mathbf{b} = \begin{bmatrix} \phantom{-}3 \\ \phantom{-}2 \\ -5 \end{bmatrix}, \mathbf{c} = \begin{bmatrix} 3 \\ 2 \\ 5 \end{bmatrix}$, y defina una transformación $T : \mathbb{R}^2 \rightarrow \mathbb{R}^3$ por $T(\mathbf{x}) = A\mathbf{x}$, de manera que
+
+$$
+T(\mathbf{x}) = A\mathbf{x} = \begin{bmatrix} \phantom{-}1 & -3 \\ \phantom{-}3 & \phantom{-}5 \\ -1 & \phantom{-}7 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} \phantom{-}x_1 - 3x_2 \\ 3x_1 + 5x_2 \\ -x_1 + 7x_2 \end{bmatrix}
+$$
+
+$a)$ Encuentre $T(\mathbf{u})$, la imagen de $\mathbf{u}$ bajo la transformación $T$.
+
+$b)$ Encuentre una $\mathbf{x}$ en $\mathbb{R}^2$ cuya imagen bajo $T$ sea $\mathbf{b}$.
+
+$c)$ ¿Hay más de una $\mathbf{x}$ cuya imagen bajo $T$ sea $\mathbf{b}$?
+
+$d)$ Determine si $\mathbf{c}$ está en el rango de la transformación $T$.
+
+$\textbf{Ejemplo 2:}$ Si $A = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{bmatrix}$, entonces la transformación $\mathbf{x} \mapsto A\mathbf{x}$ \textit{proyecta} puntos de $\mathbb{R}^3$ sobre el plano $x_1x_2$ porque
+
+$$
+\begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} \mapsto \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix} = \begin{bmatrix} x_1 \\ x_2 \\ 0 \end{bmatrix}
+$$
+
+$\textbf{Ejemplo 3:}$ Sea $A = \begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix}$. La transformación $T : \mathbb{R}^2 \rightarrow \mathbb{R}^2$ definida por $T(\mathbf{x}) = A\mathbf{x}$ se llama una transformación de trasquilado.
+
+La imagen del punto $\mathbf{u} = \begin{bmatrix} 0 \\ 2 \end{bmatrix}$ es $T(\mathbf{u}) = \begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 0 \\ 2 \end{bmatrix} = \begin{bmatrix} 6 \\ 2 \end{bmatrix}$, y la imagen de $\begin{bmatrix} 2 \\ 2 \end{bmatrix}$ es $\begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 2 \\ 2 \end{bmatrix} = \begin{bmatrix} 8 \\ 2 \end{bmatrix}$. $T$ deforma el cuadrado como si la parte superior de este se empujara hacia la derecha manteniendo fija la base.
+
+$\textbf{Ejemplo 5:}$ Defina una transformación $T : \mathbb{R}^2 \rightarrow \mathbb{R}^2$ mediante
+
+$$
+T(\mathbf{x}) = \begin{bmatrix} \phantom{-}0 & -1 \\ \phantom{-}1 & \phantom{-}0 \end{bmatrix} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} -x_2 \\ \phantom{-}x_1 \end{bmatrix}
+$$
+
+Encuentre las imágenes bajo $T$ de $\mathbf{u} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}, \mathbf{v} = \begin{bmatrix} 2 \\ 3 \end{bmatrix}$ y $\mathbf{u} + \mathbf{v} = \begin{bmatrix} 6 \\ 4 \end{bmatrix}$.
+
+$\textbf{Ejemplo 6:}$ Una compañía fabrica dos productos, B y C. 
+
+$$\mathbf{B} = \begin{bmatrix} .45 \\ .25 \\ .15 \end{bmatrix} \quad \text{y} \quad \mathbf{C} = \begin{bmatrix} .40 \\ .30 \\ .15 \end{bmatrix}$$
+
+Construya una matriz de "costo unitario", $U = [\mathbf{b} \quad \mathbf{c}]$, cuyas columnas describan los "costos por dólar de producción" para ambos bienes:
+
+$$
+\begin{array}{r c l}
+ & \begin{array}{c} \text{Producto} \\ \text{B} \hspace{1.5em} \text{C} \end{array} & \\
+U = & \begin{bmatrix} .45 & .40 \\ .25 & .30 \\ .15 & .15 \end{bmatrix} & \begin{array}{l} \text{Materiales} \\ \text{Mano de obra} \\ \text{Gastos indirectos} \end{array}
+\end{array}
+$$
+
+
+$$\textbf{PROBLEMAS DE PRACTICA}$$
+
+$\textbf{1.}$ Suponga que $T : \mathbb{R}^5 \rightarrow \mathbb{R}^2$ y $T(\mathbf{x}) = A\mathbf{x}$ para alguna matriz $A$ y para cada $\mathbf{x}$ en $\mathbb{R}^5$. ¿Cuántas filas y columnas tiene $A$?
+
+$\textbf{2.}$ Sea $A = \begin{bmatrix} 1 & \phantom{-}0 \\ 0 & -1 \end{bmatrix}$. Dé una descripción geométrica de la transformación $\mathbf{x} \mapsto A\mathbf{x}$.
+
+$\textbf{3.}$ El segmento de recta de $\mathbf{0}$ a un vector $\mathbf{u}$ es el conjunto de puntos de la forma $t\mathbf{u}$, donde $0 \le t \le 1$. Demuestre que una transformación lineal $T$ mapea este segmento en el segmento entre $\mathbf{0}$ y $T(\mathbf{u})$.
+
+=================
+seccion 1.9
+=================
+
+$\textbf{Ejemplo 1:}$ Las columnas de $I_2 = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}$ son $\mathbf{e}_1 = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$ y $\mathbf{e}_2 = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$. Suponga que $T$ es una transformación lineal de $\mathbb{R}^2$ a $\mathbb{R}^3$ tal que
+
+$$
+T(\mathbf{e}_1) = \begin{bmatrix} \phantom{-}5 \\ -7 \\ \phantom{-}2 \end{bmatrix} \quad \text{y} \quad T(\mathbf{e}_2) = \begin{bmatrix} -3 \\ \phantom{-}8 \\ \phantom{-}0 \end{bmatrix}
+$$
+
+Sin otra información adicional, encuentre una fórmula para la imagen de una $\mathbf{x}$ arbitraria en $\mathbb{R}^2$.
+
+$\textbf{Ejemplo 2:}$ Encuentre la matriz estándar $A$ para la transformación de dilatación $T(\mathbf{x}) = 3\mathbf{x}$, para $\mathbf{x}$ en $\mathbb{R}^2$.
+
+$\textbf{Ejemplo 4:}$ Sea $T$ la transformación lineal cuya matriz estándar es
+
+$$
+A = \begin{bmatrix} 
+1 & -4 & \phantom{-}8 & 1 \\ 
+0 & \phantom{-}2 & -1 & 3 \\ 
+0 & \phantom{-}0 & \phantom{-}0 & 5 
+\end{bmatrix}
+$$
+
+¿$T$ mapea $\mathbb{R}^4$ sobre $\mathbb{R}^3$? ¿$T$ es un mapeo uno a uno?
+
+[TEOREMA]
+$\textbf{TEOREMA 12: }$ Sea $T : \mathbb{R}^n \rightarrow \mathbb{R}^m$ una transformación lineal y sea $A$ su matriz estándar. De esta forma,
+$a) \quad T$ mapea $\mathbb{R}^n$ sobre $\mathbb{R}^m$ si y solo si las columnas de $A$ generan a $\mathbb{R}^m$;
+$b) \quad T$ es uno a uno si y solo si las columnas de $A$ son linealmente independientes.
+[/TEOREMA]
+
+$\textbf{Ejemplo 5:}$ Sea $T(x_1, x_2) = (3x_1 + x_2, 5x_1 + 7x_2, x_1 + 3x_2)$. Demuestre que $T$ es una transformación lineal uno a uno. ¿$T$ mapea $\mathbb{R}^2$ sobre $\mathbb{R}^3$?
+
+
+
+$$\textbf{PROBLEMAS DE PRACTICA}$$
+
+Sea $T : \mathbb{R}^2 \rightarrow \mathbb{R}^2$ la transformación que primero efectúa un trasquilado horizontal que mapea $\mathbf{e}_2$ en $\mathbf{e}_2 - .5\mathbf{e}_1$ (pero deja inalterado a $\mathbf{e}_1$), y después refleja el resultado a través del eje $x_2$. Suponiendo que $T$ es lineal, encuentre su matriz estándar. Sugerencia: Determine la ubicación final de las imágenes de $\mathbf{e}_1$ y $\mathbf{e}_2$.

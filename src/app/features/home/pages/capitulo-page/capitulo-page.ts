@@ -7,7 +7,7 @@ import { map } from 'rxjs';
 import { CapitulosService, Capitulo, Subtema } from '../../../../core/services/capitulos/capitulos.service';
 import { Auth } from '../../../../core/services/auth/auth';
 import { CAPITULOS, ICONO_CAPITULO, INFO_SUBTEMAS } from '../../../../core/data/capitulos';
-import { materialesDelCapitulo } from '../../../../core/data/materiales';
+import { CANAL_YOUTUBE, materialesDelCapitulo } from '../../../../core/data/materiales';
 import { MathRenderPipe } from '../../../../shared/pipes/math-render.pipe';
 import { Banner } from '../../../../shared/components/banner/banner';
 import { Icono } from '../../../../shared/components/icono/icono';
@@ -112,8 +112,11 @@ export class CapituloPage {
     return ENLACE.test(subtema.pdfUrl ?? '') ? subtema.pdfUrl : null;
   }
 
+  /** Solo un video propio del subtema: el enlace general del canal no cuenta (aún no hay videos grabados) */
   video(subtema: Subtema): string | null {
-    return ENLACE.test(subtema.youtubeUrl ?? '') ? subtema.youtubeUrl : null;
+    const url = (subtema.youtubeUrl ?? '').trim();
+    if (!ENLACE.test(url) || url.replace(/\/$/, '') === CANAL_YOUTUBE) return null;
+    return url;
   }
 
   irASubtema(numero: string) {

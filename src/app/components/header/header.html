@@ -20,16 +20,21 @@
   <span class="flex-1"></span>
 
   @if (!auth.isLoggedIn()) {
+  @if (!enRegistro()) {
   <a routerLink="/registro"
-    class="hidden items-center gap-2 whitespace-nowrap rounded-full border border-blue-200 bg-blue-50/60 px-[18px] py-2.5 text-sm font-semibold text-blue-950 transition-colors hover:border-blue-300 hover:bg-blue-100 sm:inline-flex">
+    class="items-center gap-2 whitespace-nowrap rounded-full border border-blue-200 bg-blue-50/60 px-[18px] py-2.5 text-sm font-semibold text-blue-950 transition-colors hover:border-blue-300 hover:bg-blue-100 sm:inline-flex" [class]="enLogin() ? 'inline-flex' : 'hidden'">
     <app-icono nombre="personaMas" [tam]="17" /> Crear cuenta
   </a>
+  }
+  @if (!enLogin()) {
   <a routerLink="/login"
     class="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-blue-600/70 bg-[#0b1d47] px-[18px] py-2.5 text-sm font-semibold text-white shadow-[0_8px_16px_-6px_#0b1d4799] transition-colors hover:bg-[#16307a]">
     <app-icono nombre="persona" [tam]="17" /> Iniciar sesión
   </a>
+  }
   } @else {
-  <a [routerLink]="auth.isAdmin() ? '/panel' : '/mis-solicitudes'" title="Notificaciones"
+  <a [routerLink]="auth.isAdmin() ? '/panel/solicitudes' : '/mis-solicitudes'" [queryParams]="auth.isAdmin() ? { estado: 'Pendiente' } : {}"
+    [title]="auth.isAdmin() ? 'Solicitudes por responder' : 'Mis solicitudes'"
     class="relative grid h-[42px] w-[42px] place-items-center rounded-[10px] border border-stone-300 bg-stone-100 text-stone-800 hover:border-stone-400 hover:bg-stone-200">
     <app-icono nombre="campana" />
     @if (avisos() > 0) {

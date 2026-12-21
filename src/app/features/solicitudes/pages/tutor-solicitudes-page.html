@@ -88,9 +88,9 @@
               <button type="button" (click)="responder.set(s)" class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-blue-700">
                 <app-icono nombre="enviar" [tam]="14" /> Responder
               </button>
-              <button type="button" class="btn-suave ml-1.5" (click)="hoja.set(s)">Ver todo</button>
+              <a class="btn-suave ml-1.5" [routerLink]="['/solicitud', s.id]" target="_blank" rel="noopener">Ver todo</a>
               } @else {
-              <button type="button" class="btn-suave" (click)="hoja.set(s)"><app-icono nombre="documento" [tam]="14" /> Ver respuesta</button>
+              <a class="btn-suave" [routerLink]="['/solicitud', s.id]" target="_blank" rel="noopener"><app-icono nombre="documento" [tam]="14" /> Ver respuesta</a>
               }
             </td>
           </tr>
@@ -105,6 +105,5 @@
 
   @if (responder(); as s) { <app-responder-solicitud [solicitud]="s" (cerrar)="responder.set(null)" /> }
   @if (foto(); as f) { <app-visor-foto [src]="f.src" [titulo]="f.titulo" (cerrar)="foto.set(null)" /> }
-  @if (hoja(); as h) { <app-hoja-solicitud [solicitud]="h" (cerrar)="hoja.set(null)" /> }
 
 </div>

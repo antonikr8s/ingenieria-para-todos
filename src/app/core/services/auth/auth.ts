@@ -93,7 +93,7 @@ export class Auth {
 
   async resendVerification() {
     const user = this.firebaseAuth.currentUser;
-    if (!user) throw new Error('No hay una sesión activa.');
+    if (!user) throw new Error('No hay una sesión activa');
     await this.sendVerification(user);
   }
 
@@ -122,10 +122,10 @@ export class Auth {
         signal: AbortSignal.timeout(15000),
       });
       if (response.status === 429) {
-        throw Object.assign(new Error('Espera un minuto antes de pedir otro correo.'), { code: 'auth/too-many-requests' });
+        throw Object.assign(new Error('Espera un minuto antes de pedir otro correo'), { code: 'auth/too-many-requests' });
       }
       if (response.status === 400) {
-        throw Object.assign(new Error('Escribe un correo válido.'), { code: 'auth/invalid-email' });
+        throw Object.assign(new Error('Escribe un correo válido'), { code: 'auth/invalid-email' });
       }
       if (!response.ok) return false;
       const data = await response.json().catch(() => null);

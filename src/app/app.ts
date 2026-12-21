@@ -8,7 +8,7 @@ import { Footer } from './components/footer/footer';
 import { Sidebar } from './components/sidebar/sidebar';
 
 /** Páginas de acceso: se muestran sin menú lateral, como en el prototipo. */
-const SIN_MENU = ['/login', '/registro', '/verificar-correo', '/auth/action'];
+const SIN_MENU = ['/login', '/registro', '/verificar-correo', '/auth/action', '/solicitud/'];
 
 @Component({
   selector: 'app-root',
