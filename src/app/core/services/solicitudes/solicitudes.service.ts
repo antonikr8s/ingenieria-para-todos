@@ -147,11 +147,13 @@ export class SolicitudesService {
   /**
    * 5. El admin responde una solicitud: guarda el texto y cambia el estado
    */
-  async responderSolicitud(id: string, respuesta: string, respuestaImagenUrl: string) {
+  async responderSolicitud(id: string, respuesta: string, respuestaImagenUrl: string, respuestaVideoUrl = '') {
     const solicitudRef = doc(this.firestore, 'peticiones', id);
     return updateDoc(solicitudRef, {
       respuesta: respuesta,
       respuestaImagenUrl,
+      // Solo se guarda si el tutor puso un enlace: así las reglas viejas siguen aceptando las respuestas sin video
+      ...(respuestaVideoUrl ? { respuestaVideoUrl } : {}),
       estado: 'Respondida',
       vistoPorEstudiante: false,
       fecha_respuesta: serverTimestamp()

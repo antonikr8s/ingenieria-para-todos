@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
-export type NombreIlustracion = 'inicio' | 'c1' | 'c2' | 'c3' | 'c4' | 'sugerir' | 'mis';
+export type NombreIlustracion = 'inicio' | 'c1' | 'c2' | 'c3' | 'c4' | 'sugerir' | 'mis' | 'panel' | 'solicitudes' | 'contenido';
 
 /**
  * Dibujos de líneas de los banners y de las tarjetas de capítulo (prototipo v4).
@@ -87,6 +87,15 @@ export type NombreIlustracion = 'inicio' | 'c1' | 'c2' | 'c3' | 'c4' | 'sugerir'
       <path d="M128 128h110M128 148h70" stroke="#dcfce7" stroke-width="3" stroke-linecap="round"/>
       <circle cx="282" cy="138" r="14" fill="#16a34a"/>
       <path d="m275 138 5 5 9-10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    }
+    @case ('panel') {
+      <g transform="translate(15 12) scale(1.2)"><path d="M20 115h220" class="l"/><rect x="35" y="55" width="26" height="60" rx="5" fill="rgba(147,197,253,.45)" stroke="#93c5fd" stroke-width="1.5"/><rect x="75" y="80" width="26" height="35" rx="5" fill="rgba(147,197,253,.45)" stroke="#93c5fd" stroke-width="1.5"/><rect x="115" y="35" width="26" height="80" rx="5" fill="rgba(234,88,12,.55)" stroke="#fb923c" stroke-width="1.5"/><rect x="155" y="65" width="26" height="50" rx="5" fill="rgba(147,197,253,.45)" stroke="#93c5fd" stroke-width="1.5"/><rect x="195" y="25" width="26" height="90" rx="5" fill="rgba(147,197,253,.45)" stroke="#93c5fd" stroke-width="1.5"/><circle cx="220" cy="30" r="20" class="w"/><path d="M220 18v12l8 5" class="w"/></g>
+    }
+    @case ('solicitudes') {
+      <g transform="translate(15 12) scale(1.2)"><rect x="20" y="18" width="220" height="28" rx="8" fill="rgba(255,255,255,.08)" stroke="#93c5fd" stroke-width="1.5"/><circle cx="38" cy="32" r="6" fill="#fb923c"/><path d="M54 32h110" stroke="#dbeafe" stroke-width="3" stroke-linecap="round"/><rect x="194" y="25" width="34" height="14" rx="7" fill="rgba(234,88,12,.4)"/><rect x="20" y="52" width="220" height="28" rx="8" fill="rgba(255,255,255,.08)" stroke="#93c5fd" stroke-width="1.5"/><circle cx="38" cy="66" r="6" fill="#fb923c"/><path d="M54 66h90" stroke="#dbeafe" stroke-width="3" stroke-linecap="round"/><rect x="194" y="59" width="34" height="14" rx="7" fill="rgba(234,88,12,.4)"/><rect x="20" y="86" width="220" height="28" rx="8" fill="rgba(255,255,255,.08)" stroke="#93c5fd" stroke-width="1.5"/><circle cx="38" cy="100" r="6" fill="#4ade80"/><path d="M54 100h120" stroke="#dbeafe" stroke-width="3" stroke-linecap="round"/><rect x="194" y="93" width="34" height="14" rx="7" fill="rgba(22,163,74,.4)"/></g>
+    }
+    @case ('contenido') {
+      <g transform="translate(15 12) scale(1.2)"><rect x="40" y="30" width="90" height="90" rx="8" fill="rgba(255,255,255,.06)" stroke="#93c5fd" stroke-width="1.5"/><rect x="30" y="20" width="90" height="90" rx="8" fill="rgba(255,255,255,.08)" stroke="#93c5fd" stroke-width="1.5"/><rect x="20" y="10" width="90" height="90" rx="8" fill="#16307a" stroke="#fff" stroke-width="2"/><path d="m32 30 4 4 7-8" stroke="#4ade80" stroke-width="2.5" fill="none"/><path d="M50 30h44" stroke="#dbeafe" stroke-width="3" stroke-linecap="round"/><path d="m32 50 4 4 7-8" stroke="#4ade80" stroke-width="2.5" fill="none"/><path d="M50 50h44" stroke="#dbeafe" stroke-width="3" stroke-linecap="round"/><path d="m32 70 4 4 7-8" stroke="#fb923c" stroke-width="2.5" fill="none"/><path d="M50 70h44" stroke="#dbeafe" stroke-width="3" stroke-linecap="round"/><circle cx="195" cy="65" r="38" stroke="rgba(147,197,253,.3)" stroke-width="10" fill="none"/><circle cx="195" cy="65" r="38" stroke="#4ade80" stroke-width="10" fill="none" stroke-dasharray="186.2 999" transform="rotate(-90 195 65)" stroke-linecap="round"/><path d="m180 66 10 10 20-22" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>
     }
     }
   </svg>`,

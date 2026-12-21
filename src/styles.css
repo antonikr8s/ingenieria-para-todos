@@ -141,3 +141,17 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
 .etiqueta-teorema { @apply border border-stone-900 bg-white text-stone-900; }
 .etiqueta-ejemplo { @apply border border-blue-200 bg-blue-50 text-blue-900; }
 
+/* Tarjetas de resumen del tutor (KPI) */
+.kpi {
+  @apply flex flex-col rounded-2xl border p-4 sm:p-5;
+}
+.kpi-icono {
+  @apply mb-3 grid h-10 w-10 place-items-center rounded-xl text-white;
+}
+.kpi-titulo { @apply text-[13px] font-semibold; }
+.kpi-valor { @apply mt-0.5 text-[28px] font-extrabold leading-tight text-stone-900; }
+.kpi-nota { @apply text-[12.5px] text-stone-500; }
+/* Marcas de la tabla de contenido */
+.marca-ok { @apply inline-grid h-6 w-6 place-items-center rounded-full bg-green-100 text-green-700; }
+.marca-no { @apply font-semibold text-stone-400; }
+

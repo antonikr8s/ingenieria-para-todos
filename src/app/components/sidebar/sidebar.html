@@ -40,13 +40,19 @@
 
   @if (auth.isAdmin()) {
   <p class="nav-titulo mt-5">TUTOR</p>
-  <a routerLink="/panel" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">
-    <span class="grid w-[26px] place-items-center"><app-icono nombre="personas" /></span> <span class="flex-1">Panel del tutor</span>
+  <a routerLink="/panel" routerLinkActive="nav-activo" [routerLinkActiveOptions]="{ exact: true }" (click)="menu.cerrar()" class="nav">
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="grafico" /></span> <span class="flex-1">Panel del tutor</span>
+  </a>
+  <a routerLink="/panel/solicitudes" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="bandeja" /></span> <span class="flex-1">Solicitudes</span>
     @if (notificaciones.pendientesAdmin() > 0) {
     <span class="grid h-[22px] min-w-[22px] place-items-center rounded-full border border-orange-200 bg-orange-50 px-1.5 text-xs font-semibold text-orange-700">
       {{ notificaciones.pendientesAdmin() }}
     </span>
     }
+  </a>
+  <a routerLink="/panel/contenido" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="capas" /></span> <span class="flex-1">Contenido</span>
   </a>
   }
 

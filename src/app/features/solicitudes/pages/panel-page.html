@@ -1,170 +1,140 @@
-<section class="py-8 sm:py-12 px-3 sm:px-4 max-w-4xl mx-auto w-full min-w-0">
+<div class="w-full min-w-0 px-4 py-6 sm:px-8 sm:py-8 xl:px-10">
 
-  <div class="mb-8">
-    <p class="text-blue-600 font-semibold text-sm uppercase tracking-wide">Gestión de solicitudes</p>
-    <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-800 tracking-tight">
-      Dashboard
-    </h1>
-  </div>
-
-  <!-- Tarjetas resumen -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-
-    <div class="card bg-white shadow-md border border-stone-200 p-5">
-      <p class="text-xs font-semibold text-stone-500 uppercase">Total solicitudes</p>
-      <p class="text-3xl font-extrabold text-stone-800 mt-1">{{ total() }}</p>
-    </div>
-
-    <div class="card bg-white shadow-md border border-orange-200 p-5">
-      <p class="text-xs font-semibold text-orange-500 uppercase">Pendientes</p>
-      <p class="text-3xl font-extrabold text-orange-600 mt-1">{{ totalPendientes() }}</p>
-    </div>
-
-    <div class="card bg-white shadow-md border border-green-200 p-5">
-      <p class="text-xs font-semibold text-green-600 uppercase">Respondidas</p>
-      <p class="text-3xl font-extrabold text-green-700 mt-1">{{ totalRespondidas() }}</p>
-    </div>
-
-  </div>
-
-  <!-- Filtros -->
-  <div class="flex flex-wrap gap-2 mb-6">
-    <button (click)="cambiarFiltro('Todas')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
-      [class.bg-blue-600]="filtroActivo() === 'Todas'" [class.text-white]="filtroActivo() === 'Todas'"
-      [class.bg-stone-100]="filtroActivo() !== 'Todas'" [class.text-stone-600]="filtroActivo() !== 'Todas'">
-      Todas
-    </button>
-
-    <button (click)="cambiarFiltro('Pendiente')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
-      [class.bg-orange-500]="filtroActivo() === 'Pendiente'" [class.text-white]="filtroActivo() === 'Pendiente'"
-      [class.bg-stone-100]="filtroActivo() !== 'Pendiente'" [class.text-stone-600]="filtroActivo() !== 'Pendiente'">
-      Pendiente
-    </button>
-
-    <button (click)="cambiarFiltro('Respondida')" class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
-      [class.bg-green-600]="filtroActivo() === 'Respondida'" [class.text-white]="filtroActivo() === 'Respondida'"
-      [class.bg-stone-100]="filtroActivo() !== 'Respondida'" [class.text-stone-600]="filtroActivo() !== 'Respondida'">
-      Respondida
-    </button>
-  </div>
+  <app-banner etiqueta="Gestión de solicitudes" titulo="Panel del tutor" icono="grafico" [compacto]="true" [descripcion]="cargando() ? '' : subtitulo()">
+    <ng-container acciones>
+      <a routerLink="/panel/solicitudes" class="btn-blanco"><app-icono nombre="bandeja" [tam]="16" /> Ver solicitudes</a>
+    </ng-container>
+    <app-ilustracion imagen nombre="panel" />
+  </app-banner>
 
   @if (cargando()) {
-
-  <div class="flex flex-col items-center justify-center py-10">
+  <div class="flex flex-col items-center justify-center py-16">
     <span class="loading loading-spinner loading-lg text-blue-600"></span>
-    <p class="mt-4 text-stone-600 font-medium">Cargando solicitudes...</p>
+    <p class="mt-4 font-medium text-stone-600">Cargando solicitudes</p>
   </div>
-
   } @else if (errorCarga()) {
-
-  <div role="alert" class="card bg-red-50 border border-red-200 p-6 text-center text-red-800">
-    No se pudieron cargar las solicitudes. Revisa tu conexión y recarga la página
-  </div>
-
-  } @else if (solicitudesFiltradas().length === 0) {
-
-  <div class="card bg-white shadow-md border border-stone-200 p-8 text-center">
-    <p class="text-stone-600">No hay solicitudes en esta categoría.</p>
-  </div>
-
+  <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">No se pudieron cargar las solicitudes. Recarga la página</div>
   } @else {
 
-  <div class="space-y-4">
-
-    @for (solicitud of solicitudesFiltradas(); track solicitud.id) {
-
-    <div class="card bg-white shadow-md border border-stone-200">
-      <div class="card-body min-w-0 p-4 sm:p-6">
-
-        <div class="flex flex-wrap justify-between items-start gap-3 mb-2 min-w-0">
-          <div class="min-w-0 break-words">
-            <p class="font-bold text-stone-800">{{ solicitud.nombre_estudiante }}</p>
-            <p class="break-all text-xs text-stone-400">{{ solicitud.correo_estudiante }}</p>
-            <p class="text-sm text-stone-500">{{ nombreCapitulo(solicitud.capitulo) }}</p>
-          </div>
-
-          @if (solicitud.estado === 'Pendiente') {
-          <span class="badge badge-warning bg-orange-50 text-orange-700 border-orange-200 font-semibold">
-            Pendiente
-          </span>
-          } @else {
-          <span class="badge badge-success bg-green-50 text-green-700 border-green-200 font-semibold">
-            Respondida
-          </span>
-          }
-        </div>
-
-        <p class="break-words text-red-600 text-sm mb-3 font-medium">{{ solicitud.descripcion }}</p>
-        @if (solicitud.imagen_url) {
-        <a [href]="solicitud.imagen_url" target="_blank" rel="noopener" title="Ver la foto completa" class="block mb-3">
-          <img [src]="solicitud.imagen_url" alt="Foto del ejercicio"
-            class="max-w-full rounded-lg border border-stone-200 max-h-96 object-contain hover:border-stone-500">
-          <span class="text-xs text-blue-600">Ver la foto completa</span>
-        </a>
-        } @else {
-        <p class="text-xs text-stone-400 italic mb-3">Sin imagen adjunta</p>
-        }
-
-        @if (solicitud.estado === 'Respondida') {
-
-        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-2">
-          <p class="text-xs font-semibold text-blue-900 mb-1">Tu respuesta:</p>
-          <p class="break-words text-sm text-blue-900">{{ solicitud.respuesta }}</p>
-          @if (solicitud.respuestaImagenUrl) {
-          <a [href]="solicitud.respuestaImagenUrl" target="_blank" rel="noopener" class="mt-3 block" title="Ver la foto completa">
-            <img [src]="solicitud.respuestaImagenUrl" alt="Foto de la resolución"
-              class="max-w-full rounded-lg border border-blue-200 max-h-64 object-contain">
-          </a>
-          }
-        </div>
-
-        } @else {
-
-        <div class="mt-3">
-          <textarea rows="3" placeholder="Escribe tu respuesta para el estudiante..."
-            class="textarea textarea-bordered bg-stone-50 w-full text-sm"
-            [ngModel]="respuestasEnEdicion()[solicitud.id!] ?? ''"
-            (ngModelChange)="actualizarTextoRespuesta(solicitud.id!, $event)">
-                </textarea>
-
-          <div class="mt-2">
-            <label class="block text-xs font-medium text-stone-500 mb-1">
-              Foto de la resolución <span class="text-red-500">*</span>
-            </label>
-            <input type="file" accept="image/png, image/jpeg, image/jpg"
-              (change)="onArchivoSeleccionado(solicitud.id!, $event)"
-              class="file-input file-input-bordered file-input-sm w-full max-w-full sm:max-w-xs">
-
-            @if (nombresArchivosRespuesta()[solicitud.id!]) {
-            <p class="text-xs text-blue-600 mt-1">
-            Archivo seleccionado: {{ nombresArchivosRespuesta()[solicitud.id!] }}
-            </p>
-            }
-          </div>
-
-          @if (errores()[solicitud.id!]) {
-          <p role="alert" class="text-sm text-red-600 mt-2 font-medium">{{ errores()[solicitud.id!] }}</p>
-          }
-
-          <button (click)="enviarRespuesta(solicitud.id!)" [disabled]="enviandoRespuesta() === solicitud.id"
-            class="btn btn-sm w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white border-none mt-3 disabled:opacity-60">
-            @if (enviandoRespuesta() === solicitud.id) {
-            Enviando...
-            } @else {
-            Enviar Respuesta
-            }
-          </button>
-        </div>
-
-        }
-
-      </div>
+  <!-- Tarjetas de resumen (colores e iconos de las imágenes de la IA) -->
+  <div class="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+    <a routerLink="/panel/solicitudes" class="kpi tarjeta-elevable border-blue-200 bg-blue-50/60">
+      <span class="kpi-icono bg-blue-600"><app-icono nombre="bandeja" /></span>
+      <span class="kpi-titulo text-blue-800">Total solicitudes</span>
+      <strong class="kpi-valor">{{ solicitudes().length }}</strong>
+      <span class="kpi-nota">De {{ estudiantes() }} {{ estudiantes() === 1 ? 'estudiante' : 'estudiantes' }}</span>
+    </a>
+    <a routerLink="/panel/solicitudes" [queryParams]="{ estado: 'Pendiente' }" class="kpi tarjeta-elevable border-orange-200 bg-orange-50/70">
+      <span class="kpi-icono bg-orange-500"><app-icono nombre="reloj" /></span>
+      <span class="kpi-titulo text-orange-800">Pendientes</span>
+      <strong class="kpi-valor">{{ pendientes().length }}</strong>
+      <span class="kpi-nota">{{ pendientes().length ? 'Esperan tu resolución' : 'Todo al día' }}</span>
+    </a>
+    <a routerLink="/panel/solicitudes" [queryParams]="{ estado: 'Respondida' }" class="kpi tarjeta-elevable border-green-200 bg-green-50/70">
+      <span class="kpi-icono bg-green-600"><app-icono nombre="check" /></span>
+      <span class="kpi-titulo text-green-800">Respondidas</span>
+      <strong class="kpi-valor">{{ respondidas().length }}</strong>
+      <span class="kpi-nota">Con foto o video</span>
+    </a>
+    <div class="kpi border-indigo-200 bg-indigo-50/60">
+      <span class="kpi-icono bg-[#0b1d47]"><app-icono nombre="grafico" /></span>
+      <span class="kpi-titulo text-indigo-900">Tiempo medio</span>
+      <strong class="kpi-valor">{{ tiempoMedio() }}</strong>
+      <span class="kpi-nota">Entre envío y respuesta</span>
     </div>
-
-    }
-
   </div>
 
+  <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+
+    <!-- Por responder -->
+    <section class="min-w-0 rounded-2xl border border-stone-200 bg-white shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 px-5 py-3.5">
+        <div>
+          <h2 class="font-bold text-stone-800">Por responder</h2>
+          <p class="text-[13px] text-stone-500">Las más antiguas primero</p>
+        </div>
+        <span class="etiqueta border-orange-200 bg-orange-50 text-orange-700">{{ pendientes().length }} pendientes</span>
+      </div>
+
+      @for (s of pendientes().slice(0, 5); track s.id) {
+      <div class="border-b border-stone-200 px-5 py-4 last:border-b-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold text-stone-900">{{ codigo(s) }}</span>
+          <span class="etiqueta border-stone-200 bg-stone-100 text-stone-600">{{ nombreCapitulo(s.capitulo) }}</span>
+          @if (aFecha(s.fecha_creacion); as f) {
+          <span class="ml-auto inline-flex items-center gap-1 text-[12.5px]" [class]="esAntigua(s) ? 'font-semibold text-orange-700' : 'text-stone-500'">
+            <app-icono nombre="reloj" [tam]="13" /> {{ tiempoDesde(f) === 'hoy' ? 'Hoy' : 'Hace ' + tiempoDesde(f) }}
+          </span>
+          }
+        </div>
+        <div class="mt-3 flex gap-3.5">
+          @if (s.imagen_url) {
+          <button type="button" class="miniatura !h-[52px] !w-16 shrink-0" (click)="foto.set({ src: s.imagen_url, titulo: 'Foto del estudiante · ' + codigo(s) })" aria-label="Ver la foto">
+            <img [src]="s.imagen_url" alt="Foto del ejercicio">
+          </button>
+          }
+          <div class="min-w-0 flex-1">
+            <p class="break-words text-sm leading-relaxed text-stone-700"><b class="font-semibold text-stone-900">{{ s.nombre_estudiante }}</b> · {{ s.descripcion }}</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button type="button" (click)="responder.set(s)" class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-blue-700">
+                <app-icono nombre="enviar" [tam]="14" /> Responder
+              </button>
+              <button type="button" class="btn-suave" (click)="hoja.set(s)"><app-icono nombre="expandir" [tam]="14" /> Ver todo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      } @empty {
+      <p class="flex items-center gap-2 px-5 py-6 text-sm text-green-700"><app-icono nombre="check" [tam]="16" /> Sin solicitudes pendientes</p>
+      }
+      @if (pendientes().length > 5) {
+      <div class="border-t border-stone-200 px-5 py-3 text-right">
+        <a routerLink="/panel/solicitudes" [queryParams]="{ estado: 'Pendiente' }" class="btn-suave">Ver las {{ pendientes().length }} pendientes <app-icono nombre="flecha" [tam]="14" /></a>
+      </div>
+      }
+    </section>
+
+    <div class="grid gap-6">
+      <!-- Por capítulo -->
+      <section class="rounded-2xl border border-stone-200 bg-white shadow-sm">
+        <h2 class="border-b border-stone-200 px-5 py-3.5 font-bold text-stone-800">Solicitudes por capítulo</h2>
+        <div class="grid gap-3 p-5">
+          @for (c of porCapitulo(); track c.id) {
+          <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-[13px]">
+            <span class="truncate text-stone-700">{{ c.nombre }}</span>
+            <strong class="text-stone-900">{{ c.total }}</strong>
+            <span class="col-span-2 h-2 overflow-hidden rounded-full bg-stone-100"><i class="block h-full rounded-full bg-blue-600" [style.width.%]="c.ancho"></i></span>
+          </div>
+          }
+        </div>
+      </section>
+
+      <!-- Actividad reciente -->
+      <section class="rounded-2xl border border-stone-200 bg-white shadow-sm">
+        <h2 class="border-b border-stone-200 px-5 py-3.5 font-bold text-stone-800">Actividad reciente</h2>
+        <ol class="grid gap-3.5 p-5">
+          @for (a of actividad(); track $index) {
+          <li class="flex gap-3 text-[13.5px] leading-snug text-stone-700">
+            <span class="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-white" [class]="a.tipo === 'envio' ? 'bg-orange-500' : 'bg-green-600'">
+              <app-icono [nombre]="a.tipo === 'envio' ? 'documento' : 'check'" [tam]="13" />
+            </span>
+            <span class="min-w-0">
+              @if (a.tipo === 'envio') { <b class="font-semibold text-stone-900">{{ a.quien }}</b> {{ a.texto }} }
+              @else { {{ a.texto }} <b class="font-semibold text-stone-900">{{ a.quien }}</b> }
+              <small class="block text-xs text-stone-500">{{ a.fecha | date: "d 'de' MMM, HH:mm" }}</small>
+            </span>
+          </li>
+          } @empty {
+          <li class="text-sm text-stone-500">Sin actividad todavía</li>
+          }
+        </ol>
+      </section>
+    </div>
+  </div>
   }
 
-</section>
+  @if (responder(); as s) { <app-responder-solicitud [solicitud]="s" (cerrar)="responder.set(null)" /> }
+  @if (foto(); as f) { <app-visor-foto [src]="f.src" [titulo]="f.titulo" (cerrar)="foto.set(null)" /> }
+  @if (hoja(); as h) { <app-hoja-solicitud [solicitud]="h" (cerrar)="hoja.set(null)" /> }
+
+</div>

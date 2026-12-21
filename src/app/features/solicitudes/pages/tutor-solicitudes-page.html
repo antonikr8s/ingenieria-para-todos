@@ -1,0 +1,110 @@
+<div class="w-full min-w-0 px-4 py-6 sm:px-8 sm:py-8 xl:px-10">
+
+  <app-banner etiqueta="Gestión de solicitudes" titulo="Solicitudes" icono="bandeja" [compacto]="true"
+    descripcion="Responde con texto y una foto de la resolución o la portada de un video">
+    <app-ilustracion imagen nombre="solicitudes" />
+  </app-banner>
+
+  <section class="min-w-0 rounded-2xl border border-stone-200 bg-white shadow-sm">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 px-4 py-3.5 sm:px-5">
+      <div class="flex flex-wrap gap-1.5" role="tablist">
+        @for (f of filtros; track f.valor) {
+        <button type="button" role="tab" [attr.aria-selected]="filtro() === f.valor" (click)="filtro.set(f.valor)"
+          class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-[13.5px] font-semibold transition-colors"
+          [class]="filtro() !== f.valor ? 'border-stone-200 bg-stone-100 text-stone-700 hover:border-stone-300 hover:bg-stone-200'
+            : f.valor === 'Pendiente' ? 'border-orange-500 bg-orange-500 text-white'
+            : f.valor === 'Respondida' ? 'border-green-600 bg-green-600 text-white'
+            : 'border-blue-600 bg-blue-600 text-white'">
+          <app-icono [nombre]="f.icono" [tam]="15" /> {{ f.texto }} ({{ cuenta(f.valor) }})
+        </button>
+        }
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <select class="campo !w-auto !py-2 text-sm" aria-label="Capítulo" [value]="capitulo()" (change)="capitulo.set($any($event.target).value)">
+          <option value="">Todos los capítulos</option>
+          @for (c of capitulos; track c.id) { <option [value]="c.id">{{ c.id === '0' ? c.titulo : 'Capítulo ' + c.id }}</option> }
+        </select>
+        <select class="campo !w-auto !py-2 text-sm" aria-label="Orden" [value]="orden()" (change)="orden.set($any($event.target).value)">
+          <option value="antiguas">Más antiguas primero</option>
+          <option value="recientes">Más recientes primero</option>
+        </select>
+        <label class="relative">
+          <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-400"><app-icono nombre="buscar" [tam]="16" /></span>
+          <input type="search" class="campo !w-64 max-w-full !py-2 !pl-9 text-sm" placeholder="Buscar estudiante, correo o código"
+            [value]="buscar()" (input)="buscar.set($any($event.target).value)">
+        </label>
+      </div>
+    </div>
+
+    @if (cargando()) {
+    <div class="flex justify-center py-14"><span class="loading loading-spinner loading-lg text-blue-600"></span></div>
+    } @else if (errorCarga()) {
+    <p role="alert" class="px-5 py-6 text-sm text-red-700">No se pudieron cargar las solicitudes. Recarga la página</p>
+    } @else {
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[860px] text-left text-sm">
+        <thead class="bg-stone-50 text-xs font-semibold uppercase tracking-wide text-stone-500">
+          <tr>
+            <th class="px-5 py-3">Foto</th><th class="px-3 py-3">Código</th><th class="px-3 py-3">Estudiante</th>
+            <th class="px-3 py-3">Capítulo</th><th class="px-3 py-3">Enviada</th><th class="px-3 py-3">Estado</th><th class="px-5 py-3"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of visibles(); track s.id) {
+          <tr class="border-t border-stone-200 align-middle transition-colors hover:bg-stone-50">
+            <td class="px-5 py-3">
+              @if (s.imagen_url) {
+              <button type="button" class="miniatura !mb-0 !h-[52px] !w-16" (click)="foto.set({ src: s.imagen_url, titulo: 'Foto del estudiante · ' + codigo(s) })" aria-label="Ver la foto">
+                <img [src]="s.imagen_url" alt="Foto del ejercicio">
+              </button>
+              }
+            </td>
+            <td class="px-3 py-3 font-bold text-stone-900">{{ codigo(s) }}</td>
+            <td class="max-w-[220px] px-3 py-3">
+              <b class="block truncate font-semibold text-stone-900">{{ s.nombre_estudiante }}</b>
+              <small class="block truncate text-stone-500">{{ s.correo_estudiante }}</small>
+            </td>
+            <td class="px-3 py-3 text-stone-700">{{ nombreCapitulo(s.capitulo) }}</td>
+            <td class="whitespace-nowrap px-3 py-3 text-stone-700">
+              @if (aFecha(s.fecha_creacion); as f) {
+              {{ f | date: "d 'de' MMM, HH:mm" }}
+              @if (s.estado === 'Pendiente') {
+              <small class="block" [class]="esAntigua(s) ? 'font-semibold text-orange-700' : 'text-stone-500'">{{ tiempoDesde(f) === 'hoy' ? 'Hoy' : 'Hace ' + tiempoDesde(f) }}</small>
+              }
+              }
+            </td>
+            <td class="whitespace-nowrap px-3 py-3">
+              @if (s.estado === 'Pendiente') {
+              <span class="etiqueta border-orange-200 bg-orange-50 text-orange-700"><app-icono nombre="reloj" [tam]="12" /> Pendiente</span>
+              } @else {
+              <span class="etiqueta border-green-200 bg-green-50 text-green-700"><app-icono nombre="check" [tam]="12" /> Respondida</span>
+              @if (s.respuestaVideoUrl) {
+              <span class="etiqueta ml-1 border-red-200 bg-red-50 text-red-600" title="Respondida con video"><app-icono nombre="video" [tam]="12" /></span>
+              }
+              }
+            </td>
+            <td class="whitespace-nowrap px-5 py-3 text-right">
+              @if (s.estado === 'Pendiente') {
+              <button type="button" (click)="responder.set(s)" class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-blue-700">
+                <app-icono nombre="enviar" [tam]="14" /> Responder
+              </button>
+              <button type="button" class="btn-suave ml-1.5" (click)="hoja.set(s)">Ver todo</button>
+              } @else {
+              <button type="button" class="btn-suave" (click)="hoja.set(s)"><app-icono nombre="documento" [tam]="14" /> Ver respuesta</button>
+              }
+            </td>
+          </tr>
+          } @empty {
+          <tr><td colspan="7" class="px-5 py-6 text-sm text-stone-500">Sin resultados</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+
+  @if (responder(); as s) { <app-responder-solicitud [solicitud]="s" (cerrar)="responder.set(null)" /> }
+  @if (foto(); as f) { <app-visor-foto [src]="f.src" [titulo]="f.titulo" (cerrar)="foto.set(null)" /> }
+  @if (hoja(); as h) { <app-hoja-solicitud [solicitud]="h" (cerrar)="hoja.set(null)" /> }
+
+</div>
