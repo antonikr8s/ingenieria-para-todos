@@ -26,6 +26,9 @@ const ICONOS = {
   libro: 'M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20',
   play: 'M6 3 20 12 6 21Z',
   atras: 'M19 12H5M12 19l-7-7 7-7',
+  subir: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12',
+  enviar: 'm22 2-7 20-4-9-9-4ZM22 2 11 13',
+  info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 16v-4M12 8h.01',
   // Iconos de los subtemas (prototipo v4)
   sistema: 'M3 18 21 6M3 8l18 10M12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2',
   matriz: 'M7 4H4v16h3M17 4h3v16h-3M9 9h.01M12 9h.01M15 9h.01M9 15h.01M12 15h.01M15 15h.01',

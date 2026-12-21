@@ -1,19 +1,23 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject, signal, OnInit, OnDestroy } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 
 import { Auth } from '../../../core/services/auth/auth';
 import { SolicitudesService } from '../../../core/services/solicitudes/solicitudes.service';
 import { CloudinaryService, validarImagen } from '../../../core/services/cloudinary/cloudinary.service';
 import { CAPITULOS, CAPITULO_NO_SEGURO } from '../../../core/data/capitulos';
+import { Banner } from '../../../shared/components/banner/banner';
+import { Icono } from '../../../shared/components/icono/icono';
+import { Ilustracion } from '../../../shared/components/ilustracion/ilustracion';
 
 @Component({
   selector: 'app-sugerir-ejercicio-page',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, Banner, Icono, Ilustracion],
   templateUrl: './sugerir-ejercicio-page.html',
 })
-export class SugerirEjercicioPage implements OnInit {
+export class SugerirEjercicioPage implements OnInit, OnDestroy {
 
   private fb = inject(FormBuilder);
   private authService = inject(Auth);
@@ -26,7 +30,8 @@ export class SugerirEjercicioPage implements OnInit {
 
   // Estados de la interfaz
   enviando = signal(false);
-  mensajeExito = signal(false);
+  /** Tras enviar se muestra la pantalla de confirmación en lugar del formulario */
+  enviada = signal(false);
   errorFoto = signal(false);
   /** Motivo por el que se rechazó el archivo elegido (tipo o tamaño) */
   errorArchivo = signal('');
@@ -93,6 +98,8 @@ export class SugerirEjercicioPage implements OnInit {
 
   // Nombre del archivo seleccionado
   imagenNombre = signal('');
+  /** Vista previa de la foto elegida (URL local del navegador) */
+  vistaPrevia = signal('');
   /** Nombre de la cuenta; si existe, el campo Nombre queda bloqueado. */
   nombreCuenta = signal('');
 
@@ -128,17 +135,12 @@ export class SugerirEjercicioPage implements OnInit {
   onFileSelected(event: any) {
     const file: File = event.target.files[0];
 
-    if (!file) {
-      this.archivoSeleccionado = null;
-      this.imagenNombre.set('');
-      return;
-    }
+    // Sin archivo nuevo (se canceló el cuadro): se mantiene la foto anterior
+    if (!file) return;
 
     const problema = validarImagen(file);
     if (problema) {
       this.errorArchivo.set(problema);
-      this.archivoSeleccionado = null;
-      this.imagenNombre.set('');
       event.target.value = '';
       return;
     }
@@ -146,7 +148,24 @@ export class SugerirEjercicioPage implements OnInit {
     this.errorArchivo.set('');
     this.archivoSeleccionado = file;
     this.imagenNombre.set(file.name);
+    this.ponerVistaPrevia(URL.createObjectURL(file));
     this.errorFoto.set(false);
+    event.target.value = '';
+  }
+
+  quitarFoto() {
+    this.archivoSeleccionado = null;
+    this.imagenNombre.set('');
+    this.ponerVistaPrevia('');
+  }
+
+  private ponerVistaPrevia(url: string) {
+    if (this.vistaPrevia()) URL.revokeObjectURL(this.vistaPrevia());
+    this.vistaPrevia.set(url);
+  }
+
+  ngOnDestroy() {
+    this.ponerVistaPrevia('');
   }
 
 
@@ -202,7 +221,7 @@ export class SugerirEjercicioPage implements OnInit {
       this.fechaDisponible.set(proximaFecha);
 
       this.enviando.set(false);
-      this.mensajeExito.set(true);
+      this.enviada.set(true);
 
       // Limpieza del formulario
       this.sugerenciaForm.reset({
@@ -211,13 +230,8 @@ export class SugerirEjercicioPage implements OnInit {
         nombre: this.nombreCuenta()
       });
 
-      this.archivoSeleccionado = null;
-      this.imagenNombre.set('');
-
-      // Ocultar mensaje después de 4 segundos
-      setTimeout(() => {
-        this.mensajeExito.set(false);
-      }, 4000);
+      this.quitarFoto();
+      if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
 
     } catch (error) {
       console.error('Error al enviar la sugerencia:', error);

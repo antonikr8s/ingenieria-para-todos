@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 
-export type NombreIlustracion = 'inicio' | 'c1' | 'c2' | 'c3' | 'c4';
+export type NombreIlustracion = 'inicio' | 'c1' | 'c2' | 'c3' | 'c4' | 'sugerir' | 'mis';
 
 /**
  * Dibujos de líneas de los banners y de las tarjetas de capítulo (prototipo v4).
@@ -68,6 +68,25 @@ export type NombreIlustracion = 'inicio' | 'c1' | 'c2' | 'c3' | 'c4';
       <path class="w" d="M170 120l70-15M170 120l-40-25"/>
       <circle cx="240" cy="105" r="4" class="fa"/><circle cx="130" cy="95" r="4" class="fa"/>
       <text x="246" y="100" font-size="15">b₁</text><text x="108" y="88" font-size="15">b₂</text>
+    }
+    @case ('sugerir') {
+      <rect x="70" y="20" width="130" height="160" rx="18" class="w"/>
+      <rect x="82" y="38" width="106" height="120" rx="6" fill="rgba(255,255,255,.08)" stroke="#93c5fd" stroke-width="2"/>
+      <path d="M94 58h80M94 76h60M94 94h72M94 112h50" stroke="#dbeafe" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="135" cy="168" r="5" fill="#93c5fd"/>
+      <path d="M222 90h60" stroke="#93c5fd" stroke-width="2" stroke-dasharray="6 6"/>
+      <path class="l" d="m272 80 12 10-12 10"/>
+      <circle cx="300" cy="90" r="22" fill="rgba(22,163,74,.25)" stroke="#4ade80" stroke-width="2.5"/>
+      <path d="m290 90 7 7 13-14" stroke="#4ade80" stroke-width="3" fill="none" stroke-linecap="round"/>
+    }
+    @case ('mis') {
+      <rect x="30" y="25" width="190" height="62" rx="12" fill="rgba(255,255,255,.08)" stroke="#93c5fd" stroke-width="2"/>
+      <path d="M48 48h120M48 66h80" stroke="#dbeafe" stroke-width="3" stroke-linecap="round"/>
+      <rect x="186" y="38" width="22" height="22" rx="5" fill="rgba(234,88,12,.3)" stroke="#fb923c"/>
+      <rect x="110" y="105" width="200" height="66" rx="12" fill="rgba(22,163,74,.18)" stroke="#4ade80" stroke-width="2"/>
+      <path d="M128 128h110M128 148h70" stroke="#dcfce7" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="282" cy="138" r="14" fill="#16a34a"/>
+      <path d="m275 138 5 5 9-10" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
     }
     }
   </svg>`,

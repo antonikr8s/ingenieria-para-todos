@@ -53,7 +53,7 @@
         ? 'border-blue-100 bg-gradient-to-br from-white to-blue-50/70 hover:border-stone-900'
         : 'border-stone-200 bg-stone-50 hover:border-stone-500'">
       <span class="absolute inset-x-0 top-0 h-[3px] transition-colors"
-        [class]="c.disponible ? 'bg-blue-600 group-hover:bg-stone-900' : 'bg-stone-300 group-hover:bg-stone-500'"></span>
+        [class]="c.disponible ? 'bg-[#0f1e3d] group-hover:bg-black' : 'bg-stone-300 group-hover:bg-stone-500'"></span>
       <div class="flex flex-1 gap-2">
         <div class="min-w-0 flex-1">
           <p class="text-[13px] font-bold uppercase tracking-wide" [class]="c.disponible ? 'text-blue-600' : 'text-stone-500'">Capítulo {{ c.id.padStart(2, '0') }}</p>

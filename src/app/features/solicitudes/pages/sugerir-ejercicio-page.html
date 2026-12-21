@@ -1,304 +1,181 @@
-<section class="py-8 sm:py-12 px-3 sm:px-4 max-w-3xl mx-auto w-full min-w-0">
+<div class="w-full min-w-0 px-4 py-6 sm:px-8 sm:py-8 xl:px-10">
 
-  <div class="mb-8 text-center">
-    <h1 class="text-2xl sm:text-3xl font-extrabold text-blue-600 tracking-tight">
-      Sugerir un Ejercicio
-    </h1>
+  <app-banner etiqueta="Mis ejercicios · Sugerir" titulo="¿Necesitas ayuda con un " resaltado="ejercicio?" icono="lapiz"
+    descripcion="Envíalo con una foto y el tutor lo resuelve paso a paso">
+    <ng-container acciones>
+      <a routerLink="/mis-solicitudes" class="btn-transparente"><app-icono nombre="documento" [tam]="16" /> Mis solicitudes</a>
+    </ng-container>
+    <app-ilustracion imagen nombre="sugerir" />
+  </app-banner>
 
-    <p class="text-black mt-2">
-      ¿No encuentras el ejercicio de David C. Lay que buscas?
-      Pídelo y lo resolveremos paso a paso.
-    </p>
+  @if (verificandoDisponibilidad()) {
 
+  <div class="flex flex-col items-center justify-center py-16">
+    <span class="loading loading-spinner loading-lg text-blue-600"></span>
+    <p class="mt-4 font-medium text-stone-600">Verificando tu cuenta</p>
+  </div>
 
+  } @else if (errorDisponibilidad()) {
 
-    <div class="mt-5 bg-blue-50 border border-blue-200 rounded-xl p-4 text-left text-sm text-blue-900">
+  <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+    No pudimos comprobar el límite de solicitudes. Recarga la página o inténtalo más tarde
+  </div>
 
-      <p class="font-semibold mb-1">
-        Sobre las solicitudes
-      </p>
+  } @else if (enviada()) {
 
+  <!-- Confirmación (referencia: imagen de la IA) -->
+  <section class="mx-auto max-w-xl rounded-2xl border border-stone-200 bg-white px-6 py-10 text-center shadow-sm sm:px-10">
+    <div class="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-full border border-green-200 bg-green-50 text-green-600">
+      <app-icono nombre="check" [tam]="30" />
+    </div>
+
+    <div class="mb-3 flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-left">
+      <span class="mt-0.5 text-green-600"><app-icono nombre="check" [tam]="18" /></span>
+      <div>
+        <p class="font-semibold text-green-800">¡Foto subida correctamente!</p>
+        <p class="text-sm text-green-700">Tu ejercicio ha sido registrado. Te avisaremos cuando el tutor responda</p>
+      </div>
+    </div>
+
+    <div class="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-left text-sm text-blue-900">
+      <span class="mt-0.5 text-blue-600"><app-icono nombre="info" [tam]="18" /></span>
       <p>
-        Para poder resolver cada ejercicio con el detalle necesario,
-        cada usuario podrá enviar una nueva solicitud después de 14 días.
-        Gracias por tu comprensión y paciencia.
+        Puedes enviar una nueva solicitud en 14 días
+        @if (fechaDisponible(); as fecha) {, el <strong>{{ fecha | date: "d 'de' MMMM 'a las' HH:mm" }}</strong>}
       </p>
-
     </div>
 
+    <div class="mt-7 flex flex-wrap justify-center gap-3">
+      <a routerLink="/mis-solicitudes" class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700">
+        <app-icono nombre="documento" [tam]="16" /> Ir a mis solicitudes
+      </a>
+      <a routerLink="/" class="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-stone-800 transition-colors hover:border-stone-400 hover:bg-stone-100">
+        <app-icono nombre="inicio" [tam]="16" /> Volver al inicio
+      </a>
+    </div>
+  </section>
+
+  } @else {
+
+  @if (!puedeSugerir()) {
+  <div class="mb-5 flex items-center gap-3 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-900">
+    <span class="text-orange-600"><app-icono nombre="reloj" [tam]="18" /></span>
+    <span>Tu próxima solicitud estará disponible el <strong>{{ fechaDisponible() | date: "d 'de' MMMM 'a las' HH:mm" }}</strong></span>
   </div>
+  }
 
+  <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
 
+    <section class="min-w-0 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-7">
+      <form [formGroup]="sugerenciaForm" (ngSubmit)="enviarSugerencia()">
+        <fieldset [disabled]="!puedeSugerir() || enviando()" class="min-w-0 space-y-4">
 
-  <div class="card bg-white shadow-md border border-stone-200">
+          @if (errorEnvio()) {
+          <div role="alert" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{{ errorEnvio() }}</div>
+          }
 
-    <div class="card-body p-4 sm:p-6 md:p-8 min-w-0">
-
-
-      @if (verificandoDisponibilidad()) {
-
-      <div class="flex flex-col items-center justify-center py-10">
-        <span class="loading loading-spinner loading-lg text-blue-600"></span>
-        <p class="mt-4 text-stone-600 font-medium">Verificando tu cuenta...</p>
-      </div>
-
-      } @else if (errorDisponibilidad()) {
-      <div role="alert" class="alert alert-error">No pudimos comprobar el límite de solicitudes. Recarga la página o inténtalo más tarde.</div>
-      } @else if (!puedeSugerir()) {
-
-      <div
-        class="alert alert-warning bg-orange-50 text-orange-900 border-orange-200 py-6 flex flex-col items-center text-center">
-        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-10 w-10 mb-2" fill="none"
-          viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
-        <span class="text-lg font-bold">Límite alcanzado</span>
-        <span class="mt-1">
-          Ya has enviado una solicitud recientemente. Podrás enviar un nuevo ejercicio el
-          <strong>{{ fechaDisponible() | date:"d 'de' MMMM 'a las' HH:mm" }}</strong>.
-        </span>
-      </div>
-
-      } @else {
-
-
-      @if (mensajeExito()) {
-
-      <div class="alert alert-success bg-green-50 text-green-800 border-green-200 mb-6">
-
-        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-
-        </svg>
-
-        <span>
-          ¡Sugerencia enviada correctamente!
-          Revisaremos el ejercicio y te notificaremos cuando esté resuelto.
-        </span>
-
-      </div>
-
-      }
-
-
-      <form [formGroup]="sugerenciaForm" (ngSubmit)="enviarSugerencia()" class="space-y-5">
-
-        @if (errorEnvio()) { <div role="alert" class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{{ errorEnvio() }}</div> }
-
-
-        <!-- Nombre y correo -->
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 min-w-0">
-
-
-          <div class="form-control">
-
-            <label class="label">
-              <span class="label-text font-semibold text-stone-700">
-                Tu Nombre
-              </span>
-            </label>
-
-
-            <input type="text" formControlName="nombre" placeholder="Ej. Carlos Gordillo"
-              [readOnly]="!!nombreCuenta()" [attr.aria-readonly]="!!nombreCuenta()"
-              [class.campo-bloqueado]="!!nombreCuenta()" [attr.tabindex]="nombreCuenta() ? -1 : null"
-              title="Es el nombre de tu cuenta"
-              class="input input-bordered bg-stone-50 w-full">
-
-
-            @if(nombre.invalid && nombre.touched){
-
-            <label class="label">
-              <span class="label-text-alt text-red-500">
-                El nombre es obligatorio.
-              </span>
-            </label>
-
-            }
-
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="nombre" class="etiqueta-campo">Tu nombre</label>
+              <input id="nombre" type="text" formControlName="nombre" placeholder="Ej. Carlos Gordillo"
+                [readOnly]="!!nombreCuenta()" [attr.aria-readonly]="!!nombreCuenta()"
+                [class.campo-bloqueado]="!!nombreCuenta()" [attr.tabindex]="nombreCuenta() ? -1 : null"
+                title="Es el nombre de tu cuenta" class="campo">
+              @if (nombre.invalid && nombre.touched) {
+              <p class="mt-1.5 text-[13px] text-red-700">Escribe tu nombre</p>
+              }
+            </div>
+            <div>
+              <label for="correo" class="etiqueta-campo">Correo electrónico</label>
+              <input id="correo" type="email" formControlName="correo" readonly aria-readonly="true" tabindex="-1"
+                title="Es el correo de tu cuenta" class="campo campo-bloqueado">
+            </div>
           </div>
 
-
-
-          <div class="form-control">
-
-            <label class="label">
-              <span class="label-text font-semibold text-stone-700">
-                Correo Electrónico
-              </span>
-            </label>
-
-
-            <input type="email" formControlName="correo" placeholder="correo@ejemplo.com"
-              readonly aria-readonly="true" tabindex="-1" title="Es el correo de tu cuenta"
-              class="input input-bordered w-full campo-bloqueado">
-
-
-            @if(correo.invalid && correo.touched){
-
-            <label class="label">
-              <span class="label-text-alt text-red-500">
-                Ingresa un correo válido.
-              </span>
-            </label>
-
-            }
-
-
+          <div>
+            <label for="capitulo" class="etiqueta-campo">Capítulo del libro</label>
+            <select id="capitulo" formControlName="capitulo" class="campo">
+              @for (capitulo of capitulos; track capitulo.id) {
+              <option [value]="capitulo.id">Capítulo {{ capitulo.id }}: {{ capitulo.titulo }}</option>
+              }
+              <option [value]="capituloNoSeguro">No estoy seguro</option>
+            </select>
           </div>
 
-
-        </div>
-
-
-
-        <!-- Capítulo -->
-
-        <div class="form-control">
-
-          <label class="label">
-
-            <span class="label-text font-semibold text-stone-700">
-              Capítulo del Libro
-            </span>
-
-          </label>
-
-
-          <select formControlName="capitulo" class="select select-bordered bg-stone-50 w-full">
-            @for (capitulo of capitulos; track capitulo.id) {
-            <option [value]="capitulo.id">Capítulo {{ capitulo.id }}: {{ capitulo.titulo }}</option>
+          <div>
+            <label for="descripcion" class="etiqueta-campo">Detalles del ejercicio</label>
+            <textarea id="descripcion" formControlName="descripcion" rows="4" class="campo min-h-[110px] resize-y leading-normal"
+              placeholder="Ej. sección 1.2, problema de práctica 2"></textarea>
+            @if (descripcion.invalid && descripcion.touched) {
+            <p class="mt-1.5 text-[13px] text-red-700">Escribe al menos 10 caracteres</p>
             }
-            <option [value]="capituloNoSeguro">No estoy seguro</option>
-          </select>
+          </div>
 
-        </div>
+          <div>
+            <p class="etiqueta-campo">Foto del ejercicio <span class="text-red-600">*</span></p>
+            <input #archivo id="foto" type="file" accept="image/png, image/jpeg" class="hidden" (change)="onFileSelected($event)">
 
-
-
-        <!-- Descripción -->
-
-        <div class="form-control">
-
-
-          <label class="label">
-
-            <span class="label-text font-semibold text-stone-700">
-              Detalles del Ejercicio
-            </span>
-
-          </label>
-
-
-
-          <textarea formControlName="descripcion" rows="4"
-            placeholder="Ej. Este ejercicio me lo enviaron como tarea de un taller con el ayudante de cátedra y no aparece en el libro de David C. Lay..."
-            class="textarea textarea-bordered bg-stone-50 w-full text-base">
-          </textarea>
-
-
-
-          @if(descripcion.invalid && descripcion.touched){
-
-          <label class="label">
-
-            <span class="label-text-alt text-red-500">
-              Proporciona más detalles del ejercicio.
-            </span>
-
-          </label>
-
-          }
-
-
-        </div>
-
-
-
-        <!-- NUEVO CAMPO IMAGEN -->
-
-        <div class="mt-4 mb-6">
-
-
-          <label class="block text-sm font-medium text-gray-700 mb-2">
-            Foto del Ejercicio <span class="text-red-500">*</span>
-          </label>
-
-
-          <input type="file" accept="image/png, image/jpeg, image/jpg" (change)="onFileSelected($event)"
-            class="file-input file-input-bordered w-full max-w-full sm:max-w-xs" [class.border-red-400]="errorFoto()">
-
-
-          <p class="text-xs text-gray-500 mt-1">
-            Formatos permitidos: JPG, PNG. Tamaño máximo recomendado: 10 MB.
-          </p>
-
-
-          @if(imagenNombre()){
-
-          <p class="text-xs text-blue-600 mt-2">
-            Archivo seleccionado: {{imagenNombre()}}
-          </p>
-
-          }
-
-          @if(errorArchivo()){
-          <p class="text-xs text-red-500 mt-2 font-medium">{{ errorArchivo() }}</p>
-          }
-
-          @if(errorFoto()){
-
-          <p class="text-xs text-red-500 mt-2 font-medium">
-            Adjunta la foto del ejercicio para enviarlo
-          </p>
-
-          }
-
-
-        </div>
-
-
-
-        <!-- Botón -->
-
-        <div class="form-control mt-6">
-
-
-          <button type="submit" class="btn w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white border-none shadow-md"
-            [disabled]="enviando()">
-
-
-
-            @if(enviando()){
-
-            <span class="loading loading-spinner"></span>
-            Enviando...
-
-
+            @if (vistaPrevia()) {
+            <div class="flex flex-wrap items-center gap-3.5 rounded-xl border border-green-200 bg-green-50 p-3.5 text-green-700">
+              <a [href]="vistaPrevia()" target="_blank" rel="noopener" title="Ver la foto completa">
+                <img [src]="vistaPrevia()" alt="Vista previa del ejercicio" class="h-16 w-16 rounded-lg border border-green-200 object-cover">
+              </a>
+              <span class="min-w-0 flex-1">
+                <strong class="block truncate text-[14.5px] font-semibold">{{ imagenNombre() }}</strong>
+                <span class="text-[13px]">Lista para enviar</span>
+              </span>
+              <span class="flex gap-2">
+                <button type="button" class="btn-suave" (click)="archivo.click()">Cambiar</button>
+                <button type="button" class="inline-flex items-center rounded-lg border border-red-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-red-700 transition-colors hover:bg-red-50" (click)="quitarFoto()">Quitar</button>
+              </span>
+            </div>
             } @else {
-
-            Enviar Sugerencia
-
+            <button type="button" (click)="archivo.click()"
+              class="w-full rounded-xl border-2 border-dashed bg-stone-50 p-5 text-center text-[13.5px] text-stone-600 transition-colors hover:border-stone-500 hover:bg-stone-100"
+              [class]="errorFoto() ? 'border-red-300' : 'border-stone-300'">
+              <span class="inline-flex text-stone-500"><app-icono nombre="subir" [tam]="22" /></span>
+              <strong class="mb-0.5 mt-1.5 block text-[14.5px] font-semibold text-stone-800">Toca para elegir una foto</strong>
+              JPG o PNG · máximo 10 MB
+            </button>
             }
 
+            @if (errorArchivo()) {
+            <p class="mt-1.5 text-[13px] font-medium text-red-700">{{ errorArchivo() }}</p>
+            }
+            @if (errorFoto()) {
+            <p class="mt-1.5 text-[13px] font-medium text-red-700">Adjunta la foto del ejercicio</p>
+            }
+          </div>
 
+          <button type="submit"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#17152b] px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#27243d] disabled:cursor-not-allowed disabled:opacity-50">
+            @if (enviando()) {
+            <span class="loading loading-spinner loading-sm"></span> Enviando
+            } @else {
+            <app-icono nombre="enviar" [tam]="16" /> Enviar solicitud
+            }
           </button>
-
-
-        </div>
-
-
+        </fieldset>
       </form>
+    </section>
 
-      }
-
-    </div>
+    <aside class="rounded-2xl border border-stone-200 bg-white shadow-sm">
+      <h2 class="border-b border-stone-200 px-5 py-3.5 font-bold text-stone-800">Cómo funciona</h2>
+      <ol class="grid gap-3.5 p-5 text-sm leading-normal text-stone-700">
+        <li class="flex gap-3"><b class="paso">1</b><span>Envías el ejercicio con su foto</span></li>
+        <li class="flex gap-3"><b class="paso">2</b><span>El tutor lo resuelve y adjunta una foto de la resolución o la portada de un video con su enlace</span></li>
+        <li class="flex gap-3"><b class="paso">3</b><span>Te llega un aviso y lo ves en Mis solicitudes</span></li>
+        <li class="flex gap-3"><b class="paso"><app-icono nombre="reloj" [tam]="14" /></b><span>Una solicitud cada 14 días</span></li>
+      </ol>
+      <h2 class="border-y border-stone-200 px-5 py-3.5 font-bold text-stone-800">Consejos</h2>
+      <ul class="grid gap-2.5 p-5 text-[13.5px] leading-snug text-stone-700">
+        <li class="flex gap-2.5"><span class="text-green-600"><app-icono nombre="check" [tam]="16" /></span>Foto clara, con buena luz y sin cortes</li>
+        <li class="flex gap-2.5"><span class="text-green-600"><app-icono nombre="check" [tam]="16" /></span>Indica la sección y el número del ejercicio</li>
+      </ul>
+    </aside>
 
   </div>
 
+  }
 
-</section>
+</div>
