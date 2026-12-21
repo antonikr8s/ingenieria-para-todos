@@ -1,174 +1,54 @@
-<div class="relative">
-<nav class="grid grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-3 sm:px-5 xl:px-8 min-h-16 py-2 border-b border-slate-200 bg-white shadow-sm">
+<!-- Barra superior (prototipo v4): blanca, logo a la izquierda, sesión a la derecha -->
+<nav class="flex h-[70px] items-center gap-3 border-b border-stone-200 bg-white px-3 shadow-[0_1px_2px_#1c19170d] sm:px-7">
 
-  <!-- Marca -->
-  <a routerLink="/" class="min-w-0 font-mono text-sm sm:text-lg font-bold tracking-[0.12em] sm:tracking-widest text-slate-800 cursor-pointer leading-tight">
-    INGENIERÍA<span class="text-blue-600"> PARA TODOS</span>
-  </a>
-
-  <!-- Menú Escritorio -->
-  <ul class="hidden xl:flex items-center gap-5 2xl:gap-8 list-none m-0 p-0">
-
-    <!-- Temario -->
-    <li>
-      <a routerLink="/" routerLinkActive="border-b-2 border-blue-500 text-blue-600"
-        [routerLinkActiveOptions]="{ exact: true }"
-        class="text-sm font-semibold text-stone-600 hover:text-blue-600 pb-1 transition-colors">
-        Temario
-      </a>
-    </li>
-
-    <!-- Vista del Estudiante -->
-    @if (auth.isLoggedIn() && !auth.isAdmin()) {
-
-    <li>
-      <a routerLink="/sugerir-ejercicio" routerLinkActive="border-b-2 border-blue-500 text-blue-600"
-        class="text-sm font-semibold text-stone-600 hover:text-blue-600 pb-1 transition-colors">
-        Sugerir Ejercicio
-      </a>
-    </li>
-
-    <li>
-      <a routerLink="/mis-solicitudes" routerLinkActive="border-b-2 border-blue-500 text-blue-600"
-        class="text-sm font-semibold text-stone-600 hover:text-blue-600 pb-1 transition-colors">
-        Mis Solicitudes
-
-        <!-- Notificación Estudiante -->
-        @if (mensajesNuevosCliente() > 0) {
-        <span
-          class="absolute -top-3 -right-4 bg-red-500 text-white text-[10px] font-black px-1.5 py-0.5 rounded-full animate-bounce pointer-events-none">
-          {{ mensajesNuevosCliente() }}
-        </span>
-        }
-
-      </a>
-    </li>
-
-    }
-
-    <!-- Vista del Administrador (Tú) -->
-    @if (auth.isAdmin()) {
-    <li>
-      <a routerLink="/panel" routerLinkActive="border-b-2 border-blue-500 text-blue-600"
-        class="text-sm font-semibold text-blue-700 hover:text-blue-800 transition-colors font-bold relative flex items-center w-max bg-blue-50 px-3 py-1 rounded-lg">
-        Dashboard Tutor
-        @if (mensajesNuevosProgramador() > 0) {
-        <span
-          class="absolute -top-2 -right-3 bg-amber-500 text-slate-900 text-[10px] font-black px-1.5 py-0.5 rounded-full shadow-sm animate-pulse pointer-events-none">
-          {{ mensajesNuevosProgramador() }}
-        </span>
-        }
-      </a>
-    </li>
-
-    }
-
-  </ul>
-
-  <!-- Botones de Acción (Login / Perfil) y Hamburguesa -->
-  <div class="flex items-center gap-2 sm:gap-4 xl:gap-5 justify-self-end min-w-0">
-
-    @if (!auth.isLoggedIn()) {
-    <a routerLink="/login"
-      class="hidden xl:inline-block bg-blue-600 text-white text-xs font-bold tracking-wider uppercase px-5 py-2.5 rounded-lg transition-all cursor-pointer hover:bg-blue-700 shadow-sm">
-      Iniciar Sesión
-    </a>
-    }
-
-    @if (auth.isLoggedIn()) {
-    <div class="flex items-center gap-4">
-
-      <span class="text-sm font-medium text-slate-600 hidden xl:block max-w-56 truncate">
-        {{ auth.currentUser()?.email }}
-      </span>
-
-      <button (click)="auth.logout()"
-        class="hidden xl:inline-block bg-red-50 text-red-600 border border-red-200 text-[10px] font-bold tracking-widest uppercase px-4 py-1.5 rounded-full cursor-pointer transition-all hover:bg-red-100 hover:border-red-300">
-        Salir
-      </button>
-
-    </div>
-    }
-
-    <!-- NUEVO: Botón Hamburguesa Mobile (Oculto en Desktop) -->
-    <button class="btn btn-square btn-ghost text-slate-800 xl:hidden" (click)="toggleMenu()" aria-label="Abrir menú">
-      @if (!isMobileMenuOpen()) {
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-        class="inline-block w-6 h-6 stroke-current">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-      </svg>
-      } @else {
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-        class="inline-block w-6 h-6 stroke-current">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-      </svg>
-      }
-    </button>
-
-  </div>
-
-</nav>
-
-<!-- NUEVO: Menú Desplegable Mobile -->
-@if (isMobileMenuOpen()) {
-<div
-  class="xl:hidden bg-white text-slate-800 px-4 pt-2 pb-6 space-y-2 shadow-2xl absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto z-40 border-t border-slate-100">
-
-  <a routerLink="/" (click)="closeMenu()" routerLinkActive="bg-blue-50 text-blue-600 font-bold"
-    [routerLinkActiveOptions]="{exact: true}"
-    class="block px-4 py-3 hover:bg-slate-50 rounded-lg font-medium transition-colors">
-    Temario
-  </a>
-
-  <!-- Vista del Estudiante Mobile -->
-  @if (auth.isLoggedIn() && !auth.isAdmin()) {
-  <a routerLink="/sugerir-ejercicio" (click)="closeMenu()" routerLinkActive="bg-blue-50 text-blue-600 font-bold"
-    class="block px-4 py-3 hover:bg-slate-50 rounded-lg font-medium transition-colors">
-    Sugerir Ejercicio
-  </a>
-
-  <a routerLink="/mis-solicitudes" (click)="closeMenu()" routerLinkActive="bg-blue-50 text-blue-600 font-bold"
-    class="block px-4 py-3 hover:bg-slate-50 rounded-lg font-medium transition-colors flex justify-between items-center">
-    Mis Solicitudes
-    @if (mensajesNuevosCliente() > 0) {
-    <span class="bg-red-500 text-white text-xs font-black px-2 py-0.5 rounded-full">
-      {{ mensajesNuevosCliente() }}
-    </span>
-    }
-  </a>
-  }
-
-  <!-- Vista del Administrador Mobile -->
-  @if (auth.isAdmin()) {
-  <a routerLink="/panel" (click)="closeMenu()" routerLinkActive="bg-blue-100 text-blue-700 font-bold"
-    class="block px-4 py-3 bg-blue-50 hover:bg-blue-100 rounded-lg font-medium transition-colors flex justify-between items-center text-blue-800">
-    Dashboard Tutor
-    @if (mensajesNuevosProgramador() > 0) {
-    <span class="bg-amber-500 text-slate-900 text-xs font-black px-2 py-0.5 rounded-full">
-      {{ mensajesNuevosProgramador() }}
-    </span>
-    }
-  </a>
-
-  }
-
-  <!-- Botones de Acción Mobile -->
-  <div class="divider my-2"></div>
-
-  @if (!auth.isLoggedIn()) {
-  <a routerLink="/login" (click)="closeMenu()"
-    class="block px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-center font-bold shadow-md transition-colors uppercase">
-    Iniciar Sesión
-  </a>
-  } @else {
-  <div class="px-4 py-2 mb-2 text-sm text-slate-500 font-medium text-center">
-    {{ auth.currentUser()?.email }}
-  </div>
-  <button (click)="auth.logout(); closeMenu()"
-    class="w-full block px-4 py-3 border border-red-200 text-red-600 hover:bg-red-50 rounded-lg text-center font-bold transition-colors uppercase">
-    Salir
+  @if (conMenu()) {
+  <button type="button" (click)="menu.alternar()" aria-label="Abrir menú"
+    class="grid h-[42px] w-[42px] place-items-center rounded-[10px] border border-stone-300 bg-stone-100 text-stone-800 hover:bg-stone-200 lg:hidden">
+    <app-icono [nombre]="menu.abierto() ? 'cerrar' : 'menu'" />
   </button>
   }
-</div>
-}
-</div>
+
+  <a routerLink="/" class="flex min-w-0 items-center gap-3">
+    <img src="/assets/logo-IPT.jpeg" alt="Logo de Ingeniería para Todos" class="h-[42px] w-[42px] shrink-0 rounded-[10px]" />
+    <span class="hidden font-mono text-[15px] font-bold leading-tight tracking-[0.18em] text-stone-900 sm:block">
+      INGENIERÍA<br><span class="text-blue-600">PARA TODOS</span>
+    </span>
+  </a>
+  <span class="mx-1 hidden h-8 w-px bg-stone-200 md:block"></span>
+  <span class="hidden text-sm font-semibold text-blue-900 md:block">Álgebra Lineal paso a paso</span>
+
+  <span class="flex-1"></span>
+
+  @if (!auth.isLoggedIn()) {
+  <a routerLink="/registro"
+    class="hidden items-center gap-2 whitespace-nowrap rounded-full border border-blue-200 bg-blue-50/60 px-[18px] py-2.5 text-sm font-semibold text-blue-950 transition-colors hover:border-blue-300 hover:bg-blue-100 sm:inline-flex">
+    <app-icono nombre="personaMas" [tam]="17" /> Crear cuenta
+  </a>
+  <a routerLink="/login"
+    class="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-blue-600 px-[18px] py-2.5 text-sm font-semibold text-white shadow-[0_8px_14px_-4px_#155dfc55] transition-colors hover:bg-blue-700">
+    <app-icono nombre="persona" [tam]="17" /> Iniciar sesión
+  </a>
+  } @else {
+  <a [routerLink]="auth.isAdmin() ? '/panel' : '/mis-solicitudes'" title="Notificaciones"
+    class="relative grid h-[42px] w-[42px] place-items-center rounded-[10px] border border-stone-300 bg-stone-100 text-stone-800 hover:border-stone-400 hover:bg-stone-200">
+    <app-icono nombre="campana" />
+    @if (avisos() > 0) {
+    <b class="absolute -right-[7px] -top-[7px] grid h-5 min-w-5 place-items-center rounded-full border-2 border-white px-1 text-[11px] text-white"
+      [class.bg-orange-600]="auth.isAdmin()" [class.bg-green-600]="!auth.isAdmin()">{{ avisos() }}</b>
+    }
+  </a>
+
+  <div class="flex items-center gap-2.5 rounded-[10px] px-1 py-1 sm:pr-2.5">
+    <span class="grid h-[38px] w-[38px] place-items-center rounded-full bg-[#17152b] text-sm font-semibold text-white">{{ iniciales() }}</span>
+    <span class="hidden min-w-0 md:block">
+      <strong class="block max-w-48 truncate text-sm font-semibold text-stone-900">{{ nombre() }}</strong>
+      <small class="text-xs text-stone-500">{{ auth.isAdmin() ? 'Tutor' : 'Estudiante' }}</small>
+    </span>
+  </div>
+
+  <button type="button" (click)="salir()"
+    class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-2 text-[13px] font-semibold text-red-700 transition-colors hover:border-rose-300 hover:bg-rose-100">
+    <app-icono nombre="salir" [tam]="15" /><span class="hidden sm:inline">Salir</span>
+  </button>
+  }
+</nav>

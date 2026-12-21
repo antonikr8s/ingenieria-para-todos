@@ -29,3 +29,42 @@ input[type="password"]::-ms-clear {
 input[type="password"]::-webkit-credentials-auto-fill-button {
   display: none !important;
 }
+/* Menú lateral (prototipo v4): enlace normal y activo en azul */
+.nav {
+  @apply mb-0.5 flex w-full items-center gap-3 rounded-[10px] border border-transparent px-3 py-2.5 text-left text-[14.5px] font-medium text-stone-700 transition-colors;
+}
+.nav:hover {
+  @apply border-stone-200 bg-stone-100;
+}
+.nav.nav-activo {
+  @apply border-blue-200 bg-blue-50 font-semibold text-blue-700;
+  box-shadow: inset 3px 0 0 #155dfc;
+}
+
+/* Banner azul de cada página (prototipo v4): cuadrícula suave sobre un degradado azul */
+.banner-ipt {
+  background:
+    linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0/28px 28px,
+    linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) 0 0/28px 28px,
+    linear-gradient(120deg, #0b1d47 0%, #16307a 55%, #1d4ed8 100%);
+}
+
+/* Tarjetas que se pueden tocar: suben y el borde se oscurece al pasar el mouse */
+.tarjeta-elevable {
+  @apply transition-[transform,box-shadow,border-color] duration-150;
+}
+.tarjeta-elevable:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 26px -10px #1c19173d;
+}
+
+/* Botones (prototipo v4) */
+.btn-blanco {
+  @apply inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-white px-[18px] py-2.5 text-sm font-semibold text-[#17152b] transition-colors hover:bg-indigo-100;
+}
+.btn-transparente {
+  @apply inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/35 bg-white/10 px-[18px] py-2.5 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/20;
+}
+.btn-suave {
+  @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-stone-300 bg-stone-100 px-3 py-1.5 text-[13px] font-semibold text-stone-800 transition-colors hover:border-stone-400 hover:bg-stone-200;
+}
