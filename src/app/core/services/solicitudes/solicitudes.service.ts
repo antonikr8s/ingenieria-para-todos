@@ -31,6 +31,8 @@ export interface Solicitud {
   estado: 'Pendiente' | 'Respondida';
   respuesta?: string;
   respuestaImagenUrl?: string;
+  /** Enlace opcional al video de la resolución (pendiente de las reglas, E21) */
+  respuestaVideoUrl?: string;
   vistoPorEstudiante?: boolean;
 }
 

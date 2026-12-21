@@ -93,3 +93,43 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
 .paso {
   @apply grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full bg-[#0b1d47] text-[13px] font-semibold text-white;
 }
+
+/* Etiquetas de estado y capítulo (pastillas) */
+.etiqueta {
+  @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold;
+}
+/* Miniatura de foto que abre el visor */
+.miniatura {
+  @apply mb-1 block h-[84px] w-[110px] overflow-hidden rounded-[10px] border border-stone-300 bg-white transition-[border-color,box-shadow] hover:border-stone-600 hover:shadow-[0_6px_14px_-6px_#1c191740];
+}
+.miniatura img { @apply h-full w-full object-cover object-left-top; }
+
+/* Visor de foto completa: botones oscuros */
+.boton-visor {
+  @apply inline-flex items-center gap-1.5 rounded-lg border border-stone-600 bg-stone-800 px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-stone-700;
+}
+
+/* Hoja «Ver todo» de una solicitud */
+.titulo-hoja {
+  @apply mb-3 mt-6 border-l-4 border-[#0b1d47] pl-2.5 text-[17px] font-bold text-stone-900;
+}
+.fila-hoja {
+  @apply grid grid-cols-[120px_1fr] border-b border-stone-200 px-1 py-2.5 sm:grid-cols-[220px_1fr];
+}
+.fila-hoja dt { @apply font-semibold text-stone-800; }
+.fila-hoja dd { @apply text-stone-700; }
+.foto-hoja {
+  @apply overflow-hidden rounded-[10px] border border-stone-200 bg-white;
+}
+
+/* Al imprimir con la hoja abierta solo sale la hoja */
+@media print {
+  @page { margin: 14mm; }
+  body:has(> app-hoja-solicitud) > *:not(app-hoja-solicitud) { display: none !important; }
+  body:has(> app-hoja-solicitud) { background: #fff; }
+  .hoja { position: static !important; overflow: visible !important; background: #fff !important; padding: 0 !important; }
+  .hoja-herramientas { display: none !important; }
+  .hoja-papel { box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; max-width: none !important; }
+  .foto-hoja, .titulo-hoja { break-inside: avoid; }
+}
+

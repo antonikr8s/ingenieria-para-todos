@@ -29,6 +29,10 @@ const ICONOS = {
   subir: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12',
   enviar: 'm22 2-7 20-4-9-9-4ZM22 2 11 13',
   info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 16v-4M12 8h.01',
+  acercar: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.35-4.35M11 8v6M8 11h6',
+  expandir: 'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
+  imprimir: 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z',
+  mas: 'M12 5v14M5 12h14',
   // Iconos de los subtemas (prototipo v4)
   sistema: 'M3 18 21 6M3 8l18 10M12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2',
   matriz: 'M7 4H4v16h3M17 4h3v16h-3M9 9h.01M12 9h.01M15 9h.01M9 15h.01M12 15h.01M15 15h.01',
