@@ -83,11 +83,11 @@ export class RegistroPage {
   nameError(): string {
     const errors = this.form.controls.name.errors;
     if (!errors) return '';
-    if (errors['required']) return 'Escribe tu nombre y al menos un apellido.';
-    if (errors['nameCharacters']) return 'Usa solo letras y espacios; no se permiten números ni signos.';
-    if (errors['tooManyNameParts']) return 'Escribe como máximo cuatro palabras.';
-    if (errors['shortNamePart']) return 'Cada nombre o apellido debe tener al menos cuatro letras.';
-    return 'Escribe al menos un nombre y un apellido.';
+    if (errors['required']) return 'Escribe tu nombre y al menos un apellido';
+    if (errors['nameCharacters']) return 'Usa solo letras y espacios; no se permiten números ni signos';
+    if (errors['tooManyNameParts']) return 'Escribe como máximo cuatro palabras';
+    if (errors['shortNamePart']) return 'Cada nombre o apellido debe tener al menos cuatro letras';
+    return 'Escribe al menos un nombre y un apellido';
   }
 
   async submit() {
@@ -101,8 +101,8 @@ export class RegistroPage {
       await this.router.navigate(['/verificar-correo']);
     } catch (error: any) {
       this.errorMessage.set(error?.code === 'auth/email-already-in-use'
-        ? 'Este correo ya está registrado. Inicia sesión o recupera tu contraseña.'
-        : 'No se pudo crear la cuenta o enviar el correo. Inténtalo de nuevo.');
+        ? 'Este correo ya está registrado. Inicia sesión o recupera tu contraseña'
+        : 'No se pudo crear la cuenta o enviar el correo. Inténtalo de nuevo');
     } finally {
       this.loading.set(false);
     }

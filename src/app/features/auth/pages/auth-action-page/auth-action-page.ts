@@ -62,7 +62,7 @@ export class AuthActionPage {
 
     const code = this.route.snapshot.queryParamMap.get('oobCode');
     if (!code) {
-      this.errorMessage.set('El enlace no es válido. Solicita uno nuevo desde Iniciar sesión.');
+      this.errorMessage.set('El enlace no es válido. Solicita uno nuevo desde Iniciar sesión');
       return;
     }
 
@@ -84,7 +84,7 @@ export class AuthActionPage {
     this.mode.set(mode);
 
     if (!code) {
-      this.errorMessage.set('El enlace está incompleto. Solicita uno nuevo desde Ingeniería para Todos.');
+      this.errorMessage.set('El enlace está incompleto. Solicita uno nuevo desde Ingeniería para Todos');
       this.loading.set(false);
       return;
     }
@@ -96,7 +96,7 @@ export class AuthActionPage {
         await this.auth.applyEmailActionCode(code);
         this.completed.set(true);
       } else {
-        this.errorMessage.set('Este enlace no corresponde a una acción disponible.');
+        this.errorMessage.set('Este enlace no corresponde a una acción disponible');
       }
     } catch (error: any) {
       this.errorMessage.set(this.passwordActionError(error));
@@ -108,11 +108,11 @@ export class AuthActionPage {
   private passwordActionError(error: any) {
     const code = error?.code;
     if (code === 'auth/expired-action-code' || code === 'auth/invalid-action-code') {
-      return 'Este enlace venció o ya fue utilizado. Solicita uno nuevo desde Ingeniería para Todos.';
+      return 'Este enlace venció o ya fue utilizado. Solicita uno nuevo desde Ingeniería para Todos';
     }
     if (code === 'auth/weak-password') {
-      return 'La contraseña no cumple los requisitos indicados.';
+      return 'La contraseña no cumple los requisitos indicados';
     }
-    return 'No se pudo completar la solicitud. Revisa el enlace e inténtalo de nuevo.';
+    return 'No se pudo completar la solicitud. Revisa el enlace e inténtalo de nuevo';
   }
 }

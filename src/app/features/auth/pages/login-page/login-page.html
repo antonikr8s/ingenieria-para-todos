@@ -7,7 +7,7 @@
                 Iniciar Sesión
             </h1>
             <p class="leading-7 text-stone-500">
-                Ingresa con tu cuenta para acceder a la plataforma.
+                Ingresa con tu cuenta para acceder a la plataforma
             </p>
         </header>
 
@@ -19,12 +19,12 @@
             </div>
             }
             @if (passwordUpdated()) {
-              <p role="status" class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">Tu contraseña se actualizó. Ya puedes iniciar sesión.</p>
+              <p role="status" class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">Tu contraseña se actualizó. Ya puedes iniciar sesión</p>
             }
             <form [formGroup]="form" (ngSubmit)="ingresarConCorreo()" class="space-y-3">
               <label for="login-email" class="block text-sm font-semibold">Correo electrónico</label>
               <input id="login-email" name="email" type="email" formControlName="email" autocomplete="email" class="w-full rounded-lg border border-stone-300 p-3 transition-colors hover:border-stone-700 focus:border-stone-900 focus:outline-none focus:ring-1 focus:ring-stone-900" [class.border-red-600]="form.controls.email.touched && form.controls.email.invalid" />
-              @if (form.controls.email.touched && form.controls.email.invalid) { <p class="text-sm text-red-700">Escribe un correo válido.</p> }
+              @if (form.controls.email.touched && form.controls.email.invalid) { <p class="text-sm text-red-700">Escribe un correo válido</p> }
               <label for="login-password" class="block text-sm font-semibold">Contraseña</label>
               <div class="relative rounded-lg border border-stone-300 transition-colors hover:border-stone-700 focus-within:border-stone-900 focus-within:ring-1 focus-within:ring-stone-900" [class.border-red-600]="form.controls.password.touched && form.controls.password.invalid">
                 <input id="login-password" name="current-password" [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password" (paste)="blockClipboard($event)" (copy)="blockClipboard($event)" (cut)="blockClipboard($event)" class="w-full rounded-lg border-0 bg-transparent p-3 pr-24 outline-none focus:ring-0" />
@@ -81,7 +81,7 @@
         </section>
 
         <p class="text-center text-xs text-stone-400">
-            Elige cómo deseas iniciar sesión en Ingeniería para Todos.
+            Elige cómo deseas iniciar sesión en Ingeniería para Todos
         </p>
 
     </section>
@@ -109,13 +109,13 @@
           <h2 id="recovery-title" class="px-10 text-center text-2xl font-medium text-stone-900">Recuperar contraseña</h2>
           <button type="button" class="absolute right-0 top-1/2 -translate-y-1/2 rounded-full p-2 text-2xl leading-none text-stone-600 transition-colors hover:bg-stone-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-stone-900" aria-label="Cerrar" [disabled]="recoveryLoading()" (click)="cerrarRecuperacion()">×</button>
         </div>
-        <p class="mb-4 text-center text-stone-600">Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña.</p>
+        <p class="mb-4 text-center text-stone-600">Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña</p>
         <form [formGroup]="recoveryForm" (ngSubmit)="enviarEnlaceRecuperacion()" class="space-y-4" novalidate>
           <div>
             <label for="recovery-email" class="sr-only">Correo electrónico</label>
             <input id="recovery-email" type="email" formControlName="email" autocomplete="email" placeholder="Correo electrónico" class="w-full rounded-2xl border border-stone-200 p-4 text-base transition-colors hover:border-stone-400 focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-200" [class.border-red-600]="recoveryForm.controls.email.touched && recoveryForm.controls.email.invalid" />
             @if (recoveryForm.controls.email.touched && recoveryForm.controls.email.invalid) {
-              <p class="mt-1 text-sm text-red-700">Escribe un correo válido.</p>
+              <p class="mt-1 text-sm text-red-700">Escribe un correo válido</p>
             }
           </div>
           @if (recoveryError()) {
