@@ -146,7 +146,7 @@ A = \begin{bmatrix}
 \end{bmatrix}
 $$
 
-$\textbf{Ejemplo 3:}$ Aplique operaciones elementales de fila para transformar la siguiente ma triz a la forma escalonada y, luego, a la forma escalonada reducida:
+$\textbf{Ejemplo 3:}$ Aplique operaciones elementales de fila para transformar la siguiente matriz a la forma escalonada y, luego, a la forma escalonada reducida:
 $$
 A = \begin{bmatrix}
 0 & 3 & -6 & 6 & 4 & -5\\
@@ -237,7 +237,7 @@ seccion 1.3
 
 $\textbf{Ejemplo 1:}$ A partir de $\mathbf{u} = \begin{bmatrix} 1 \\ -2 \end{bmatrix}$ y $\mathbf{v} = \begin{bmatrix} 2 \\ -5 \end{bmatrix}$, encuentre $4\mathbf{u}$, $(-3)\mathbf{v}$, y $4\mathbf{u} + (-3)\mathbf{v}$.
 
-$\textbf{Ejemplo 2:}$ Los vectores $\mathbf{u} = \begin{bmatrix} 2 \\ 2 \end{bmatrix}$, $\mathbf{v} = \begin{bmatrix} -6 \\ 1 \end{bmatrix}$ y $\mathbf{u} + \mathbf{v} = \begin{bmatrix} -4 \\ 3 \end{bmatrix}$ s
+$\textbf{Ejemplo 2:}$ Los vectores $\mathbf{u} = \begin{bmatrix} 2 \\ 2 \end{bmatrix}$, $\mathbf{v} = \begin{bmatrix} -6 \\ 1 \end{bmatrix}$ y $\mathbf{u} + \mathbf{v} = \begin{bmatrix} -4 \\ 3 \end{bmatrix}$ se muestran en la figura 2.
 
 $\textbf{Ejemplo 3:}$ Sea $\mathbf{u} = \begin{bmatrix} 3 \\ -1 \end{bmatrix}$. En una gráfica muestre los vectores $\mathbf{u}$, $2\mathbf{u}$ y $-\frac{2}{3}\mathbf{u}$.
 
@@ -273,7 +273,7 @@ $\mathbf{v}_1 = \begin{bmatrix} 1 \\ -1 \\ -2 \end{bmatrix}$, $\mathbf{v}_2 = \b
 seccion 1.4
 =================
 
-$\textbf{Ejemplo 1:}$ Resuelva
+$\textbf{Ejemplo 1:}$ Calcule
 $$
 \begin{bmatrix} 
     1 & \phantom{-}2 & -1 \\ 
@@ -288,11 +288,11 @@ $$
 
 $\textbf{Ejemplo 2:}$ Para $\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3$ en $\mathbb{R}^m$, escriba la combinación lineal $3\mathbf{v}_1 - 5\mathbf{v}_2 + 7\mathbf{v}_3$ como una matriz por un vector.
 
-$\textbf{Ejemplo 2:}$ Sean $A = \begin{bmatrix} \phantom{-}1 & \phantom{-}3 & \phantom{-}4 \\ -4 & \phantom{-}2 & -6 \\ -3 & -2 & -7 \end{bmatrix}$ y $\mathbf{b} = \begin{bmatrix} b_1 \\ b_2 \\ b_3 \end{bmatrix}$. ¿La ecuación $A\mathbf{x} = \mathbf{b}$ es consistente para todas las posibles $b_1, b_2, b_3$?
+$\textbf{Ejemplo 3:}$ Sean $A = \begin{bmatrix} \phantom{-}1 & \phantom{-}3 & \phantom{-}4 \\ -4 & \phantom{-}2 & -6 \\ -3 & -2 & -7 \end{bmatrix}$ y $\mathbf{b} = \begin{bmatrix} b_1 \\ b_2 \\ b_3 \end{bmatrix}$. ¿La ecuación $A\mathbf{x} = \mathbf{b}$ es consistente para todas las posibles $b_1, b_2, b_3$?
 
-$\textbf{Ejemplo 2:}$ Calcule $A\mathbf{x}$, donde $A = \begin{bmatrix} \phantom{-}2 & \phantom{-}3 & \phantom{-}4 \\ -1 & \phantom{-}5 & -3 \\ \phantom{-}6 & -2 & \phantom{-}8 \end{bmatrix}$ y $\mathbf{x} = \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix}$.
+$\textbf{Ejemplo 4:}$ Calcule $A\mathbf{x}$, donde $A = \begin{bmatrix} \phantom{-}2 & \phantom{-}3 & \phantom{-}4 \\ -1 & \phantom{-}5 & -3 \\ \phantom{-}6 & -2 & \phantom{-}8 \end{bmatrix}$ y $\mathbf{x} = \begin{bmatrix} x_1 \\ x_2 \\ x_3 \end{bmatrix}$.
 
-$\textbf{Ejemplo 5:}$ Resuelva
+$\textbf{Ejemplo 5:}$ Calcule
 
 $$
 \begin{aligned}
@@ -460,7 +460,7 @@ Construya una matriz de "costo unitario", $U = [\mathbf{b} \quad \mathbf{c}]$, c
 $$
 \begin{array}{r c l}
  & \begin{array}{c} \text{Producto} \\ \text{B} \hspace{1.5em} \text{C} \end{array} & \\
-U = & \begin{bmatrix} .45 & .40 \\ .25 & .35 \\ .15 & .15 \end{bmatrix} & \begin{array}{l} \text{Materiales} \\ \text{Mano de obra} \\ \text{Gastos indirectos} \end{array}
+U = & \begin{bmatrix} .45 & .40 \\ .25 & .30 \\ .15 & .15 \end{bmatrix} & \begin{array}{l} \text{Materiales} \\ \text{Mano de obra} \\ \text{Gastos indirectos} \end{array}
 \end{array}
 $$
 

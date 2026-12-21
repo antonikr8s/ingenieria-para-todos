@@ -8,10 +8,13 @@ service cloud.firestore {
           || request.auth.token.email_verified == true);
     }
 
+    // Tutor: cuenta verificada con el custom claim «admin» (npm run tutor, S4).
+    // El correo queda solo mientras se pasa al claim; luego se borra esa línea.
     function isAdmin() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email == 'antoniogordillo.1808@gmail.com';
+        && (request.auth.token.get('admin', false) == true
+            || request.auth.token.email == 'antoniogordillo.1808@gmail.com');
     }
 
     // Solo fotos subidas a la cuenta de Cloudinary de IPT (la foto es obligatoria).

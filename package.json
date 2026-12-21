@@ -5,6 +5,7 @@
     "contenido:exportar": "node scripts/contenido.mjs exportar",
     "contenido:revisar": "node scripts/contenido.mjs revisar",
     "contenido:cargar": "node scripts/contenido.mjs cargar",
+    "tutor": "node scripts/tutor.mjs",
     "test:scripts": "node --test scripts/contenido-lib.test.mjs",
     "ng": "ng",
     "start": "ng serve",
