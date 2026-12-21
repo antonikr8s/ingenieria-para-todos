@@ -74,7 +74,7 @@ export class LoginPage {
       }
       await this.router.navigate([credential.user.emailVerified ? '/' : '/verificar-correo']);
     } catch {
-      this.errorMessage.set('No se pudo iniciar sesión. Revisa el correo y la contraseña.');
+      this.errorMessage.set('No se pudo iniciar sesión. Revisa el correo y la contraseña');
     } finally { this.cargando.set(false); }
   }
 
@@ -105,10 +105,10 @@ export class LoginPage {
     } catch (error: any) {
       console.error('Error enviando recuperación de contraseña:', error);
       this.recoveryError.set(error?.code === 'auth/unauthorized-continue-uri' || error?.code === 'auth/invalid-continue-uri'
-        ? 'No se pudo completar la recuperación desde este dominio. Inténtalo más tarde.'
+        ? 'No se pudo completar la recuperación desde este dominio. Inténtalo más tarde'
         : error?.code === 'auth/too-many-requests'
-        ? 'Espera un minuto antes de pedir otro correo.'
-        : 'No se pudo enviar el enlace. Revisa el correo e inténtalo de nuevo más tarde.');
+        ? 'Espera un minuto antes de pedir otro correo'
+        : 'No se pudo enviar el enlace. Revisa el correo e inténtalo de nuevo más tarde');
     } finally {
       this.recoveryLoading.set(false);
     }
@@ -135,7 +135,7 @@ export class LoginPage {
       await this.router.navigate(['/']);
     } catch (error) {
       console.error('Error de autenticación:', error);
-      this.errorMessage.set('No se pudo iniciar sesión. Inténtalo de nuevo.');
+      this.errorMessage.set('No se pudo iniciar sesión. Inténtalo de nuevo');
     } finally {
       this.cargando.set(false);
     }
