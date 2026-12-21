@@ -7,21 +7,28 @@ import { CANAL_YOUTUBE, MATERIALES } from '../../../../core/data/materiales';
 import { Auth } from '../../../../core/services/auth/auth';
 import { NotificacionesService } from '../../../../core/services/notificaciones/notificaciones.service';
 import { Solicitud, SolicitudesService } from '../../../../core/services/solicitudes/solicitudes.service';
+import { CapitulosService } from '../../../../core/services/capitulos/capitulos.service';
 import { Banner } from '../../../../shared/components/banner/banner';
 import { Icono } from '../../../../shared/components/icono/icono';
-import { Ilustracion, NombreIlustracion } from '../../../../shared/components/ilustracion/ilustracion';
+import { Ilustracion } from '../../../../shared/components/ilustracion/ilustracion';
+import { DibujoCapitulo } from '../../../../shared/components/ilustracion/dibujo-capitulo';
 
 @Component({
   selector: 'app-home-page',
-  imports: [RouterLink, DatePipe, Banner, Icono, Ilustracion],
+  imports: [RouterLink, DatePipe, Banner, Icono, Ilustracion, DibujoCapitulo],
   templateUrl: './home-page.html',
 })
 export class Home {
   auth = inject(Auth);
   notificaciones = inject(NotificacionesService);
   private solicitudesService = inject(SolicitudesService);
+  private capitulosService = inject(CapitulosService);
 
-  readonly capitulos = CAPITULOS.map(c => ({ ...c, dibujo: ('c' + c.id) as NombreIlustracion }));
+  /** Subtemas que de verdad tiene cada capítulo en Firestore (id -> cantidad) */
+  subtemas = signal<Record<string, number>>({});
+
+  readonly capitulos = CAPITULOS;
+  readonly disponibles = CAPITULOS.filter(c => c.disponible).length;
   readonly materiales = MATERIALES;
   readonly canalYoutube = CANAL_YOUTUBE;
 
@@ -36,10 +43,20 @@ export class Home {
   verMateriales = signal(false);
 
   constructor() {
+    void this.contarSubtemas();
     effect(() => {
       const uid = this.esEstudiante() ? this.auth.currentUser()?.uid : null;
       if (uid) void this.cargarActividad(uid);
     });
+  }
+
+  private async contarSubtemas() {
+    const disponibles = CAPITULOS.filter(c => c.disponible);
+    const datos = await Promise.all(disponibles.map(c =>
+      this.capitulosService.obtenerCapitulo(c.id).catch(() => null)));
+    const cuenta: Record<string, number> = {};
+    datos.forEach((d, i) => { if (d?.subtemas?.length) cuenta[disponibles[i].id] = d.subtemas.length; });
+    this.subtemas.set(cuenta);
   }
 
   private async cargarActividad(uid: string) {

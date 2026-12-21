@@ -31,14 +31,24 @@ input[type="password"]::-webkit-credentials-auto-fill-button {
 }
 /* Menú lateral (prototipo v4): enlace normal y activo en azul */
 .nav {
-  @apply mb-0.5 flex w-full items-center gap-3 rounded-[10px] border border-transparent px-3 py-2.5 text-left text-[14.5px] font-medium text-stone-700 transition-colors;
+  @apply mb-1 flex w-full items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-left text-[15px] font-medium text-[#0f1e3d] transition-colors;
 }
 .nav:hover {
-  @apply border-stone-200 bg-stone-100;
+  @apply bg-blue-50/70;
 }
 .nav.nav-activo {
-  @apply border-blue-200 bg-blue-50 font-semibold text-blue-700;
-  box-shadow: inset 3px 0 0 #155dfc;
+  @apply border-blue-200 bg-blue-100/70 font-semibold text-blue-700;
+  box-shadow: inset 4px 0 0 #155dfc;
+}
+/* Número del capítulo en el menú: círculo azul claro; en el activo, azul marino */
+.nav-numero {
+  @apply grid h-[26px] w-[26px] shrink-0 place-items-center rounded-full border-2 border-blue-100 bg-white text-[13px] font-bold text-[#0f1e3d];
+}
+.nav-activo .nav-numero {
+  @apply border-[#0b1d47] bg-[#0b1d47] text-white;
+}
+.nav-titulo {
+  @apply mx-3 mb-2 text-[12px] font-bold tracking-[0.14em] text-[#1e3a6e];
 }
 
 /* Banner azul de cada página (prototipo v4): cuadrícula suave sobre un degradado azul */

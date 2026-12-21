@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { Home } from './home-page';
 import { authFalso, notificacionesFalsas } from '../../../../testing/fakes';
 import { SolicitudesService } from '../../../../core/services/solicitudes/solicitudes.service';
+import { CapitulosService } from '../../../../core/services/capitulos/capitulos.service';
 
 describe('HomePage', () => {
   let fixture: ComponentFixture<Home>;
@@ -16,10 +17,13 @@ describe('HomePage', () => {
         authFalso(),
         notificacionesFalsas(),
         { provide: SolicitudesService, useValue: {} },
+        { provide: CapitulosService, useValue: { obtenerCapitulo: async (id: string) => ({ titulo: '', descripcion: '', subtemas: id === '1' ? new Array(9).fill({}) : [] }) } },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(Home);
+    fixture.detectChanges();
+    await new Promise(r => setTimeout(r));
     fixture.detectChanges();
   });
 

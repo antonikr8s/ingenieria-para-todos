@@ -7,32 +7,31 @@
   class="fixed left-0 top-0 z-50 flex h-dvh w-64 shrink-0 flex-col overflow-y-auto border-r border-stone-200 bg-white px-3.5 py-5 shadow-2xl transition-transform duration-200 lg:sticky lg:top-[70px] lg:z-auto lg:h-[calc(100dvh-70px)] lg:translate-x-0 lg:shadow-none"
   [class.-translate-x-full]="!menu.abierto()">
 
-  <p class="mx-3 mb-2 text-[11.5px] font-semibold tracking-[0.2em] text-stone-500">APRENDER</p>
+  <p class="nav-titulo">APRENDER</p>
 
   <a routerLink="/" routerLinkActive="nav-activo" [routerLinkActiveOptions]="{ exact: true }" (click)="menu.cerrar()" class="nav">
-    <app-icono nombre="inicio" /> Inicio
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="inicio" [tam]="21" /></span> Inicio
   </a>
 
   @for (c of capitulos; track c.id) {
-  <a [routerLink]="['/capitulo', c.id]" routerLinkActive="nav-activo" #rla="routerLinkActive" (click)="menu.cerrar()" class="nav">
-    <span class="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-md border text-xs font-semibold"
-      [class]="rla.isActive ? 'border-blue-600 bg-blue-600 text-white' : 'border-stone-300 bg-white text-stone-700'">{{ c.id }}</span>
+  <a [routerLink]="['/capitulo', c.id]" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">
+    <span class="nav-numero">{{ c.id }}</span>
     <span class="min-w-0 flex-1">{{ c.titulo }}</span>
     @if (!c.disponible) {
-    <span class="rounded-md border border-stone-200 bg-stone-100 px-1.5 text-[10.5px] font-semibold text-stone-500">Pronto</span>
+    <span class="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[#1e3a6e]">Pronto</span>
     }
   </a>
   }
 
   @if (auth.isLoggedIn() && !auth.isAdmin()) {
-  <p class="mx-3 mb-2 mt-4 text-[11.5px] font-semibold tracking-[0.2em] text-stone-500">MIS EJERCICIOS</p>
+  <p class="nav-titulo mt-5">MIS EJERCICIOS</p>
   <a routerLink="/sugerir-ejercicio" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">
-    <app-icono nombre="lapiz" /> Sugerir ejercicio
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="lapiz" /></span> Sugerir ejercicio
   </a>
   <a routerLink="/mis-solicitudes" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">
-    <app-icono nombre="documento" /> <span class="flex-1">Mis solicitudes</span>
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="documento" /></span> <span class="flex-1">Mis solicitudes</span>
     @if (notificaciones.respondidasNoVistas() > 0) {
-    <span class="grid h-[22px] min-w-[22px] place-items-center rounded-full border border-green-200 bg-green-50 px-1.5 text-xs font-semibold text-green-700">
+    <span class="grid h-6 min-w-6 place-items-center rounded-full bg-green-100 px-1.5 text-xs font-bold text-green-700">
       {{ notificaciones.respondidasNoVistas() }}
     </span>
     }
@@ -40,9 +39,9 @@
   }
 
   @if (auth.isAdmin()) {
-  <p class="mx-3 mb-2 mt-4 text-[11.5px] font-semibold tracking-[0.2em] text-stone-500">TUTOR</p>
+  <p class="nav-titulo mt-5">TUTOR</p>
   <a routerLink="/panel" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">
-    <app-icono nombre="personas" /> <span class="flex-1">Panel del tutor</span>
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="personas" /></span> <span class="flex-1">Panel del tutor</span>
     @if (notificaciones.pendientesAdmin() > 0) {
     <span class="grid h-[22px] min-w-[22px] place-items-center rounded-full border border-orange-200 bg-orange-50 px-1.5 text-xs font-semibold text-orange-700">
       {{ notificaciones.pendientesAdmin() }}
