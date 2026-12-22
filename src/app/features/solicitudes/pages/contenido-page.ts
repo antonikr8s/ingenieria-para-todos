@@ -29,10 +29,9 @@ export interface EstadoCapitulo {
   porcentaje: number;
 }
 
-/** Revisa qué tiene cada subtema: teoría, video y PDF (solo lectura). */
-export function revisarSubtema(capituloId: string, s: Subtema): EstadoSubtema {
+/** Revisa qué tiene cada subtema: teoría, video y PDF. */
+export function revisarSubtema(s: Subtema): EstadoSubtema {
   const texto = (s.ejemplosTexto ?? '').trim();
-  const enDrive = materialesDelCapitulo(capituloId).some(m => m.tipo === 'ejercicios' && m.alcance === s.numero);
   const enlace = (url: string | undefined): EstadoEnlace => {
     const u = (url ?? '').trim();
     if (!u) return 'no';
@@ -45,7 +44,7 @@ export function revisarSubtema(capituloId: string, s: Subtema): EstadoSubtema {
     titulo: s.titulo,
     teoria: !!texto && !/^Próximamente/i.test(texto),
     video: esCanal ? 'canal' : video,
-    pdf: enDrive ? 'ok' : enlace(s.pdfUrl),
+    pdf: enlace(s.pdfUrl),
   };
 }
 
@@ -80,7 +79,7 @@ export class ContenidoPage implements OnInit {
     try {
       const resultado = await Promise.all(CAPITULOS.map(async info => {
         const datos = info.disponible ? await this.capitulosService.obtenerCapitulo(info.id) : null;
-        const subtemas = (datos?.subtemas ?? []).map(s => revisarSubtema(info.id, s));
+        const subtemas = (datos?.subtemas ?? []).map(revisarSubtema);
         const materiales = materialesDelCapitulo(info.id);
         return {
           info,

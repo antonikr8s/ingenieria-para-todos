@@ -23,6 +23,11 @@
   </a>
   }
 
+  <p class="nav-titulo mt-5">HERRAMIENTAS</p>
+  <a routerLink="/calculadora" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">
+    <span class="grid w-[26px] place-items-center"><app-icono nombre="calculadora" /></span> Calculadora de matrices
+  </a>
+
   @if (auth.isLoggedIn() && !auth.isAdmin()) {
   <p class="nav-titulo mt-5">MIS EJERCICIOS</p>
   <a routerLink="/sugerir-ejercicio" routerLinkActive="nav-activo" (click)="menu.cerrar()" class="nav">

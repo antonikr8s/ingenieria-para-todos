@@ -73,6 +73,8 @@ export class MathRenderPipe implements PipeTransform {
         if (/^DEFINICI[OÓ]N$/i.test(etiqueta)) return '<span class="etiqueta-bloque etiqueta-definicion">Definición</span>';
         if ((m = etiqueta.match(/^TEOREMA\s+(\d+)$/i))) return `<span class="etiqueta-bloque etiqueta-teorema">Teorema ${m[1]}</span>`;
         if ((m = etiqueta.match(/^Ejemplo\s+(\d+)$/i))) return `<span class="etiqueta-bloque etiqueta-ejemplo">Ejemplo ${m[1]}</span>`;
+        // Problemas de práctica: $\textbf{1.}$, $\textbf{2.}$…
+        if ((m = texto.match(/^(\d+)\.$/))) return `<span class="numero-problema">${m[1]}</span>`;
         return `<strong class="font-bold text-stone-800">${escapar(texto)}</strong>`;
       }
       return `<div class="text-center text-[17px] font-bold tracking-[0.04em] text-stone-800">${escapar(texto)}</div>`;
@@ -250,6 +252,8 @@ export class MathRenderPipe implements PipeTransform {
       }
 
       segmento
+        // Cada problema de práctica empieza su propio párrafo aunque no haya línea en blanco
+        .replace(/\n(?=\$\\textbf\{\d+\.\}\$)/g, '\n\n')
         .split(/\n\s*\n/)
         .map(parrafo => parrafo.trim())
         .filter(parrafo => parrafo.length > 0)

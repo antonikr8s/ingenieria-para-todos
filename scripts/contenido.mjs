@@ -114,6 +114,7 @@ async function cargar() {
     cambios.push(id);
   }
   if (!cambios.length) return console.log('\nNada que cargar');
+  console.log('\nOjo: cargar reemplaza lo que se haya editado en Tutor → Contenido. Para traer eso a los archivos: npm run contenido:exportar -- --reemplazar');
   if (!process.argv.includes('--si')) return console.log('\nNo se escribió nada. Para cargar estos cambios: npm run contenido:cargar -- --si');
 
   const { initializeApp, cert } = await import('firebase-admin/app');

@@ -35,6 +35,7 @@ const ICONOS = {
   mas: 'M12 5v14M5 12h14',
   grafico: 'M3 3v18h18M7 15l4-4 3 3 5-6',
   buscar: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.35-4.35',
+  calculadora: 'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2M8 6h8v3H8zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01',
   // Iconos de los subtemas (prototipo v4)
   sistema: 'M3 18 21 6M3 8l18 10M12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2',
   matriz: 'M7 4H4v16h3M17 4h3v16h-3M9 9h.01M12 9h.01M15 9h.01M9 15h.01M12 15h.01M15 15h.01',
