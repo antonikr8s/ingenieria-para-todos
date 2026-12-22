@@ -2,11 +2,11 @@
 
   <app-banner [etiqueta]="'Temario · Capítulo ' + capituloId()" [titulo]="titulo()" [descripcion]="subtitulo()" [icono]="icono()">
     <ng-container acciones>
-      @if (solucionario(); as s) {
-      <a [href]="s.url" target="_blank" rel="noopener noreferrer" class="btn-blanco"><app-icono nombre="documento" [tam]="16" /> Solucionario</a>
+      @if (solucionario(); as url) {
+      <a [href]="url" target="_blank" rel="noopener noreferrer" class="btn-blanco"><app-icono nombre="documento" [tam]="16" /> Solucionario</a>
       }
-      @if (diapositivas(); as d) {
-      <a [href]="d.url" target="_blank" rel="noopener noreferrer" class="btn-transparente"><app-icono nombre="libro" [tam]="16" /> Diapositivas</a>
+      @if (diapositivas(); as url) {
+      <a [href]="url" target="_blank" rel="noopener noreferrer" class="btn-transparente"><app-icono nombre="libro" [tam]="16" /> Diapositivas</a>
       }
     </ng-container>
     <app-ilustracion imagen [nombre]="ilustracion()" />

@@ -2,7 +2,7 @@ import { Component, ElementRef, computed, inject, signal, viewChild } from '@ang
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { CapitulosService, Subtema } from '../../../core/services/capitulos/capitulos.service';
-import { CANAL_YOUTUBE } from '../../../core/data/materiales';
+import { CANAL_YOUTUBE, EstadoCampo, revisarPdf } from '../../../core/data/materiales';
 import { Banner } from '../../../shared/components/banner/banner';
 import { Icono } from '../../../shared/components/icono/icono';
 import { Ilustracion } from '../../../shared/components/ilustracion/ilustracion';
@@ -10,15 +10,6 @@ import { MathRenderPipe } from '../../../shared/pipes/math-render.pipe';
 
 const PENDIENTE = 'Próximamente...';
 const esPendiente = (t: string) => /^Próximamente/i.test(t.trim());
-
-export type EstadoCampo = { tipo: 'vacio' | 'ok' | 'aviso' | 'error'; texto: string };
-
-export function revisarPdf(url: string): EstadoCampo {
-  const u = url.trim();
-  if (!u) return { tipo: 'vacio', texto: 'Vacío: el botón no se muestra' };
-  if (!/^https:\/\/\S+$/.test(u)) return { tipo: 'error', texto: 'Debe ser un enlace que empiece con https://' };
-  return { tipo: 'ok', texto: 'El botón «Ejercicios (PDF)» se muestra' };
-}
 
 export function revisarVideo(url: string): EstadoCampo {
   const u = url.trim();

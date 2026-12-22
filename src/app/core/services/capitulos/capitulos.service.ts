@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, doc, getDoc, runTransaction } from '@angular/fire/firestore';
+import { Firestore, doc, getDoc, runTransaction, updateDoc } from '@angular/fire/firestore';
 
 export interface Subtema {
   numero: string;
@@ -9,7 +9,13 @@ export interface Subtema {
   pdfUrl: string;
 }
 
-export interface Capitulo {
+/** Enlaces de Drive del capítulo completo; vacío = no se muestra */
+export interface MaterialesCapitulo {
+  diapositivasUrl: string;
+  solucionarioUrl: string;
+}
+
+export interface Capitulo extends Partial<MaterialesCapitulo> {
   id?: string;
   titulo: string;
   descripcion: string;
@@ -31,6 +37,11 @@ export class CapitulosService {
     }
 
     return { id: snapshot.id, ...snapshot.data() } as Capitulo;
+  }
+
+  /** El tutor guarda las diapositivas y el solucionario; no toca los subtemas */
+  async guardarMateriales(capituloId: string, { diapositivasUrl, solucionarioUrl }: MaterialesCapitulo): Promise<void> {
+    await updateDoc(doc(this.firestore, 'capitulos', capituloId), { diapositivasUrl, solucionarioUrl });
   }
 
   /**
