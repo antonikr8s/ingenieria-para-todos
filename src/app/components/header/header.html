@@ -43,12 +43,36 @@
     }
   </a>
 
-  <div class="flex items-center gap-2.5 rounded-[10px] px-1 py-1 sm:pr-2.5">
+  <!-- Menú de la cuenta: correo y contraseña («Salir» ya está al lado) -->
+  <div #cuenta class="relative">
+  <button type="button" (click)="alternarCuenta()" [attr.aria-expanded]="cuentaAbierta()" aria-controls="menu-cuenta" aria-label="Mi cuenta"
+    class="flex items-center gap-2 rounded-[10px] px-1 py-1 text-left transition-colors hover:bg-stone-100 sm:px-2" [class.bg-stone-100]="cuentaAbierta()">
     <span class="grid h-[38px] w-[38px] place-items-center rounded-full bg-[#17152b] text-sm font-semibold text-white">{{ iniciales() }}</span>
     <span class="hidden min-w-0 md:block">
       <strong class="block max-w-48 truncate text-sm font-semibold text-stone-900">{{ nombre() }}</strong>
       <small class="text-xs text-stone-500">{{ auth.isAdmin() ? 'Tutor' : 'Estudiante' }}</small>
     </span>
+    <app-icono nombre="abajo" [tam]="16" class="text-stone-500 transition-transform" [class.rotate-180]="cuentaAbierta()" />
+  </button>
+
+  @if (cuentaAbierta()) {
+  <div id="menu-cuenta" class="absolute right-0 top-[calc(100%+8px)] w-[260px] max-w-[calc(100vw-24px)] overflow-hidden rounded-2xl border border-stone-200 bg-white text-sm shadow-[0_16px_40px_-12px_#1c191740]">
+    <p class="break-all px-4 py-3 font-semibold text-stone-900">{{ auth.currentUser()?.email }}</p>
+    <div class="border-t border-stone-200" aria-live="polite">
+      @if (proveedor(); as p) {
+      <p class="px-4 py-3 text-stone-500">Tu contraseña es la de {{ p }}</p>
+      } @else if (envio() === 'enviado') {
+      <p class="px-4 py-3 font-medium text-green-700">Te enviamos un enlace a tu correo para cambiarla. Revisa también Spam</p>
+      } @else {
+      <button type="button" (click)="cambiarContrasena()" [disabled]="envio() === 'enviando'"
+        class="block w-full px-4 py-3 text-left text-stone-700 transition-colors hover:bg-stone-100 hover:text-stone-900 disabled:opacity-60">
+        {{ envio() === 'enviando' ? 'Enviando enlace' : 'Cambiar contraseña' }}
+      </button>
+      @if (errorEnvio()) { <p class="px-4 pb-3 text-[13px] text-red-700">{{ errorEnvio() }}</p> }
+      }
+    </div>
+  </div>
+  }
   </div>
 
   <button type="button" (click)="salir()"

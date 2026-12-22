@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { CapitulosService, Subtema } from '../../../core/services/capitulos/capitulos.service';
-import { EditarSubtemaPage, bloquesSinCerrar, revisarPdf, revisarVideo } from './editar-subtema-page';
+import { EditarSubtemaPage, bloquesSinCerrar, revisarVideo } from './editar-subtema-page';
+import { revisarPdf } from '../../../core/data/materiales';
 
 describe('Editar subtema', () => {
   it('revisa los enlaces y los bloques sin cerrar', () => {

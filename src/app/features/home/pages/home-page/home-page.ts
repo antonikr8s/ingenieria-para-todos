@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import { CAPITULOS } from '../../../../core/data/capitulos';
-import { CANAL_YOUTUBE, MATERIALES, Material } from '../../../../core/data/materiales';
+import { CANAL_YOUTUBE, Material, enlaceDrive } from '../../../../core/data/materiales';
 import { Auth } from '../../../../core/services/auth/auth';
 import { NotificacionesService } from '../../../../core/services/notificaciones/notificaciones.service';
 import { Solicitud, SolicitudesService } from '../../../../core/services/solicitudes/solicitudes.service';
@@ -29,9 +29,8 @@ export class Home {
 
   readonly capitulos = CAPITULOS;
   readonly disponibles = CAPITULOS.filter(c => c.disponible).length;
-  /** PDF de ejercicios de cada subtema, leídos de Firestore */
-  private ejercicios = signal<Material[]>([]);
-  materiales = computed(() => [...MATERIALES, ...this.ejercicios()]);
+  /** Diapositivas, solucionarios y ejercicios que tienen enlace en Firestore (null mientras carga) */
+  materiales = signal<Material[] | null>(null);
   readonly canalYoutube = CANAL_YOUTUBE;
 
   esEstudiante = computed(() => this.auth.isLoggedIn() && !this.auth.isAdmin());
@@ -59,9 +58,15 @@ export class Home {
     const cuenta: Record<string, number> = {};
     datos.forEach((d, i) => { if (d?.subtemas?.length) cuenta[disponibles[i].id] = d.subtemas.length; });
     this.subtemas.set(cuenta);
-    this.ejercicios.set(datos.flatMap(d => d?.subtemas ?? [])
-      .filter(s => /^https?:\/\//.test(s.pdfUrl ?? ''))
-      .map(s => ({ tipo: 'ejercicios', alcance: s.numero, titulo: `Ejercicios propuestos ${s.numero}`, url: s.pdfUrl })));
+    const material = (titulo: string, alcance: string, enlace: string | undefined): Material[] => {
+      const url = enlaceDrive(enlace);
+      return url ? [{ titulo, alcance, url }] : [];
+    };
+    this.materiales.set(datos.flatMap((d, i) => [
+      ...material(`Diapositivas del capítulo ${disponibles[i].id}`, disponibles[i].titulo, d?.diapositivasUrl),
+      ...material(`Solucionario del capítulo ${disponibles[i].id}`, disponibles[i].titulo, d?.solucionarioUrl),
+      ...(d?.subtemas ?? []).flatMap(s => material(`Ejercicios propuestos ${s.numero}`, s.titulo, s.pdfUrl)),
+    ]));
   }
 
   private async cargarActividad(uid: string) {

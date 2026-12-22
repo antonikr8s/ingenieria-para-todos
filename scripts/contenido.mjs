@@ -122,7 +122,8 @@ async function cargar() {
   initializeApp({ credential: cert(await claveDeServicio()), projectId: PROYECTO });
   const db = getFirestore();
   for (const id of cambios) {
-    await db.doc(`capitulos/${id}`).set(revision.documentos[id]);
+    // merge: conserva las diapositivas y el solucionario, que solo se editan en la página
+    await db.doc(`capitulos/${id}`).set(revision.documentos[id], { merge: true });
     console.log(`  capitulos/${id}: cargado`);
   }
 }

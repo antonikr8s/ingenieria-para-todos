@@ -8,13 +8,11 @@ import { CapitulosService, Capitulo, Subtema } from '../../../../core/services/c
 import { Auth } from '../../../../core/services/auth/auth';
 import { CAPITULOS, ICONO_CAPITULO, INFO_SUBTEMAS } from '../../../../core/data/capitulos';
 import { HERRAMIENTA_DE_SUBTEMA } from '../../../../core/data/herramientas';
-import { CANAL_YOUTUBE, materialesDelCapitulo } from '../../../../core/data/materiales';
+import { CANAL_YOUTUBE, enlaceDrive } from '../../../../core/data/materiales';
 import { MathRenderPipe } from '../../../../shared/pipes/math-render.pipe';
 import { Banner } from '../../../../shared/components/banner/banner';
 import { Icono } from '../../../../shared/components/icono/icono';
 import { Ilustracion, NombreIlustracion } from '../../../../shared/components/ilustracion/ilustracion';
-
-const ENLACE = /^https?:\/\//;
 
 @Component({
   selector: 'app-capitulo-page',
@@ -50,9 +48,8 @@ export class CapituloPage {
   ilustracion = computed(() => ('c' + this.capituloId()) as NombreIlustracion);
   esEstudiante = computed(() => this.auth.isLoggedIn() && !this.auth.isAdmin());
 
-  private materiales = computed(() => materialesDelCapitulo(this.capituloId()));
-  solucionario = computed(() => this.materiales().find(m => m.tipo === 'solucionario' && m.alcance === this.capituloId()));
-  diapositivas = computed(() => this.materiales().find(m => m.tipo === 'diapositivas'));
+  solucionario = computed(() => enlaceDrive(this.capitulo()?.solucionarioUrl));
+  diapositivas = computed(() => enlaceDrive(this.capitulo()?.diapositivasUrl));
 
   private posicion = computed(() => CAPITULOS.findIndex(c => c.id === this.capituloId()));
   anterior = computed(() => (this.posicion() > 0 ? CAPITULOS[this.posicion() - 1] : undefined));
@@ -113,14 +110,13 @@ export class CapituloPage {
 
   /** Ejercicios propuestos del subtema: el enlace de Drive que el tutor pone en Contenido (pdfUrl) */
   ejercicios(subtema: Subtema): string | null {
-    const url = (subtema.pdfUrl ?? '').trim();
-    return ENLACE.test(url) ? url : null;
+    return enlaceDrive(subtema.pdfUrl);
   }
 
   /** Solo un video propio del subtema: el enlace general del canal no cuenta (aún no hay videos grabados) */
   video(subtema: Subtema): string | null {
-    const url = (subtema.youtubeUrl ?? '').trim();
-    if (!ENLACE.test(url) || url.replace(/\/$/, '') === CANAL_YOUTUBE) return null;
+    const url = enlaceDrive(subtema.youtubeUrl);
+    if (!url || url.replace(/\/$/, '') === CANAL_YOUTUBE) return null;
     return url;
   }
 

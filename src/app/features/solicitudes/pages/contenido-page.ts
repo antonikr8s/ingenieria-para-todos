@@ -1,13 +1,14 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { CapitulosService, Subtema } from '../../../core/services/capitulos/capitulos.service';
+import { CapitulosService, MaterialesCapitulo, Subtema } from '../../../core/services/capitulos/capitulos.service';
 import { CAPITULOS, CapituloInfo } from '../../../core/data/capitulos';
-import { CANAL_YOUTUBE, materialesDelCapitulo } from '../../../core/data/materiales';
+import { CANAL_YOUTUBE, enlaceDrive } from '../../../core/data/materiales';
 import { Banner } from '../../../shared/components/banner/banner';
 import { Icono } from '../../../shared/components/icono/icono';
 import { Ilustracion } from '../../../shared/components/ilustracion/ilustracion';
 import { ENLACE_VALIDO } from '../../../shared/components/solicitud/solicitud-util';
+import { MaterialesCapituloForm } from './materiales-capitulo';
 
 /** ok = listo · canal = solo el enlace general del canal · no = falta · invalido = hay texto pero no es un enlace */
 export type EstadoEnlace = 'ok' | 'canal' | 'no' | 'invalido';
@@ -24,8 +25,7 @@ export interface EstadoCapitulo {
   info: CapituloInfo;
   cargado: boolean;
   subtemas: EstadoSubtema[];
-  diapositivas: boolean;
-  solucionario: boolean;
+  materiales: MaterialesCapitulo;
   porcentaje: number;
 }
 
@@ -57,7 +57,7 @@ function porcentaje(subtemas: EstadoSubtema[]): number {
 @Component({
   selector: 'app-contenido-page',
   standalone: true,
-  imports: [RouterLink, Banner, Icono, Ilustracion],
+  imports: [RouterLink, Banner, Icono, Ilustracion, MaterialesCapituloForm],
   templateUrl: './contenido-page.html',
 })
 export class ContenidoPage implements OnInit {
@@ -80,13 +80,11 @@ export class ContenidoPage implements OnInit {
       const resultado = await Promise.all(CAPITULOS.map(async info => {
         const datos = info.disponible ? await this.capitulosService.obtenerCapitulo(info.id) : null;
         const subtemas = (datos?.subtemas ?? []).map(revisarSubtema);
-        const materiales = materialesDelCapitulo(info.id);
         return {
           info,
           cargado: !!datos,
           subtemas,
-          diapositivas: materiales.some(m => m.tipo === 'diapositivas'),
-          solucionario: materiales.some(m => m.tipo === 'solucionario' && m.alcance === info.id),
+          materiales: { diapositivasUrl: enlaceDrive(datos?.diapositivasUrl) ?? '', solucionarioUrl: enlaceDrive(datos?.solucionarioUrl) ?? '' },
           porcentaje: porcentaje(subtemas),
         };
       }));
@@ -96,5 +94,10 @@ export class ContenidoPage implements OnInit {
       this.error.set(true);
     }
     this.cargando.set(false);
+  }
+
+  /** Al guardar, las etiquetas del capítulo se actualizan sin recargar */
+  actualizarMateriales(id: string, materiales: MaterialesCapitulo) {
+    this.capitulos.update(lista => lista.map(c => (c.info.id === id ? { ...c, materiales } : c)));
   }
 }

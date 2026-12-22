@@ -1,29 +1,30 @@
 /**
- * Materiales de capítulos completos en Google Drive (cuenta oficial de IPT).
- * Los ejercicios de cada subtema NO van aquí: están en Firestore (pdfUrl) y se editan en Tutor → Contenido.
+ * Materiales del curso en Google Drive. Todos los enlaces están en Firestore y se editan en Tutor → Contenido:
+ * diapositivas y solucionario en cada capítulo, y ejercicios (pdfUrl) en cada subtema.
  */
-export type TipoMaterial = 'diapositivas' | 'solucionario' | 'ejercicios';
-
 export interface Material {
-  tipo: TipoMaterial;
-  /** '1-4' (varios capítulos), '1' (un capítulo) o '1.1' (un subtema) */
-  alcance: string;
   titulo: string;
+  /** Nombre del capítulo o del subtema al que pertenece */
+  alcance: string;
   url: string;
 }
 
-export const MATERIALES: readonly Material[] = [
-  { tipo: 'diapositivas', alcance: '1-4', titulo: 'Diapositivas de Álgebra Lineal', url: 'https://drive.google.com/file/d/1PRoS24G5N5UbOOjRsnLoCpr6iMp7Np3c/view' },
-  { tipo: 'solucionario', alcance: '1', titulo: 'Solucionario del capítulo 1', url: 'https://drive.google.com/file/d/1oY_RQjDNshmP4uI0qh-wLbwIj34Ph7tq/view' },
-];
+export const CANAL_YOUTUBE = 'https://www.youtube.com/@IngenieriaParaTodosOficial';
 
-/** Materiales de un capítulo: los suyos y los que abarcan varios capítulos. */
-export function materialesDelCapitulo(id: string): Material[] {
-  return MATERIALES.filter(m => {
-    if (m.alcance === id) return true;
-    const rango = m.alcance.match(/^(\d+)-(\d+)$/);
-    return !!rango && +id >= +rango[1] && +id <= +rango[2];
-  });
+const ENLACE = /^https?:\/\/\S+$/;
+
+/** El enlace sin espacios, o null si está vacío o es un texto de relleno («descargar») */
+export function enlaceDrive(url: string | undefined): string | null {
+  const u = (url ?? '').trim();
+  return ENLACE.test(u) ? u : null;
 }
 
-export const CANAL_YOUTUBE = 'https://www.youtube.com/@IngenieriaParaTodosOficial';
+export type EstadoCampo = { tipo: 'vacio' | 'ok' | 'aviso' | 'error'; texto: string };
+
+/** Revisa el enlace de un PDF mientras el tutor lo escribe */
+export function revisarPdf(url: string, boton = 'Ejercicios (PDF)'): EstadoCampo {
+  const u = url.trim();
+  if (!u) return { tipo: 'vacio', texto: 'Vacío: el botón no se muestra' };
+  if (!/^https:\/\/\S+$/.test(u)) return { tipo: 'error', texto: 'Debe ser un enlace que empiece con https://' };
+  return { tipo: 'ok', texto: `El botón «${boton}» se muestra` };
+}
