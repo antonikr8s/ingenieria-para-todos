@@ -1,0 +1,64 @@
+<div class="w-full min-w-0 px-4 py-6 sm:px-8 sm:py-8 xl:px-10">
+
+  <app-banner [etiqueta]="'Editar contenido · Capítulo ' + capitulo" [titulo]="numero + ' ' + (original()?.titulo ?? '')" icono="lapiz" [compacto]="true"
+    descripcion="PDF, video y teoría de este subtema">
+    <ng-container acciones>
+      <a routerLink="/panel/contenido" class="btn-transparente"><app-icono nombre="atras" [tam]="16" /> Volver a Contenido</a>
+    </ng-container>
+    <app-ilustracion imagen nombre="contenido" />
+  </app-banner>
+
+  @if (cargando()) {
+  <div class="flex justify-center py-16"><span class="loading loading-spinner loading-lg text-blue-600"></span></div>
+  } @else if (!original()) {
+  <div role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ error() || 'No existe el subtema ' + numero }}</div>
+  } @else {
+
+  <section class="mb-6 grid gap-5 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6 lg:grid-cols-2">
+    <div class="min-w-0">
+      <label for="e-pdf" class="etiqueta-campo">Ejercicios (PDF)</label>
+      <input id="e-pdf" type="url" class="campo" placeholder="https://drive.google.com/file/d/…" [value]="pdf()" (input)="editar('pdf', $any($event.target).value)"
+        aria-describedby="e-pdf-estado" [attr.aria-invalid]="estadoPdf().tipo === 'error'">
+      <p id="e-pdf-estado" class="mt-1.5 text-[13px]" [class]="'estado-' + estadoPdf().tipo">{{ estadoPdf().texto }}</p>
+    </div>
+    <div class="min-w-0">
+      <label for="e-video" class="etiqueta-campo">Video de YouTube</label>
+      <input id="e-video" type="url" class="campo" placeholder="https://youtu.be/…" [value]="video()" (input)="editar('video', $any($event.target).value)"
+        aria-describedby="e-video-estado" [attr.aria-invalid]="estadoVideo().tipo === 'error'">
+      <p id="e-video-estado" class="mt-1.5 text-[13px]" [class]="'estado-' + estadoVideo().tipo">{{ estadoVideo().texto }}</p>
+    </div>
+  </section>
+
+  <div class="grid items-stretch gap-6 xl:grid-cols-2">
+    <section class="flex min-w-0 flex-col rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
+      <label for="e-teoria" class="etiqueta-campo">Teoría y ejemplos (LaTeX)</label>
+      <div class="mb-2.5 flex flex-wrap items-center gap-1.5">
+        <span class="text-[13px] text-stone-500">Insertar:</span>
+        @for (p of piezas; track p.nombre) { <button type="button" class="btn-suave" (click)="insertar(p.texto)">{{ p.nombre }}</button> }
+      </div>
+      <textarea #area id="e-teoria" spellcheck="false" class="campo h-[60dvh] min-h-[320px] flex-1 resize-y font-mono !text-[13.5px] leading-relaxed"
+        placeholder="Vacío: en la página se muestra «Próximamente...»" [value]="teoria()" (input)="editar('teoria', $any($event.target).value)"></textarea>
+      @for (b of sinCerrar(); track b) {
+      <p class="mt-1.5 text-[13px] font-medium text-orange-700">Revisa [{{ b }}]: cada uno necesita su cierre [/{{ b }}]</p>
+      }
+    </section>
+
+    <section class="flex min-w-0 flex-col rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
+      <h2 class="etiqueta-campo">Vista previa</h2>
+      <div class="h-[60dvh] min-h-[320px] flex-1 overflow-auto rounded-lg border border-stone-200 p-4 text-stone-700" [innerHTML]="vista() | mathRender"></div>
+    </section>
+  </div>
+
+  <!-- Siempre a la vista mientras se edita -->
+  <div class="sticky bottom-0 z-10 -mx-4 mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-stone-200 bg-stone-50/95 px-4 py-3 sm:-mx-8 sm:px-8 xl:-mx-10 xl:px-10">
+    <p class="mr-auto min-w-0 text-sm" aria-live="polite" [class]="error() ? 'font-medium text-red-700' : guardado() ? 'font-medium text-green-700' : 'text-stone-600'">
+      {{ error() || (guardado() ? 'Guardado, ya se ve en la página' : hayCambios() ? 'Tienes cambios sin guardar' : 'Sin cambios') }}
+    </p>
+    <a [routerLink]="['/capitulo', capitulo]" target="_blank" rel="noopener" class="btn-suave px-4 py-2"><app-icono nombre="externo" [tam]="14" /> Ver capítulo</a>
+    <button type="button" (click)="guardar()" [disabled]="guardando() || hayErrores() || !hayCambios()"
+      class="inline-flex items-center gap-2 rounded-full border border-blue-600/70 bg-[#0b1d47] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#16307a] disabled:cursor-not-allowed disabled:opacity-50">
+      @if (guardando()) { <span class="loading loading-spinner loading-xs"></span> Guardando } @else { <app-icono nombre="check" [tam]="16" /> Guardar cambios }
+    </button>
+  </div>
+  }
+</div>

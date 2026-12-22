@@ -32,6 +32,7 @@
     </div>
     <h2 class="mb-2 text-2xl font-bold text-stone-800">Próximamente</h2>
     <p class="text-stone-600">Estamos preparando la teoría, los ejemplos y los videos de este capítulo</p>
+    <a routerLink="/calculadora" class="btn-suave mt-5 px-4 py-2"><app-icono nombre="calculadora" [tam]="15" /> Mientras tanto, practica en la calculadora</a>
     }
   </section>
   <ng-container *ngTemplateOutlet="paginador" />
@@ -71,18 +72,24 @@
         <div class="rounded-2xl border border-stone-200 bg-white p-4 shadow-md sm:p-6">
           <div class="max-w-full overflow-x-auto overscroll-x-contain text-stone-700" [innerHTML]="subtema.ejemplosTexto | mathRender"></div>
 
-          @if (video(subtema) || ejercicios(subtema)) {
+          @if (video(subtema) || ejercicios(subtema) || herramienta(subtema.numero)) {
           <div class="mt-1 flex flex-wrap gap-2.5 border-t border-stone-200 pt-4">
             @if (video(subtema); as url) {
             <a [href]="url" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 rounded-full border border-blue-600/70 bg-[#0b1d47] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#16307a]">
+              class="boton-recurso boton-video">
               <app-icono nombre="play" [tam]="15" /> Ver video
             </a>
             }
             @if (ejercicios(subtema); as url) {
             <a [href]="url" target="_blank" rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-stone-800 transition-colors hover:border-stone-400 hover:bg-stone-100">
+              class="boton-recurso boton-pdf">
               <app-icono nombre="documento" [tam]="15" /> Ejercicios (PDF)
+            </a>
+            }
+            @if (herramienta(subtema.numero); as id) {
+            <a [routerLink]="['/calculadora', id]"
+              class="boton-recurso boton-calculadora">
+              <app-icono nombre="calculadora" [tam]="15" /> Practicar en la calculadora
             </a>
             }
           </div>

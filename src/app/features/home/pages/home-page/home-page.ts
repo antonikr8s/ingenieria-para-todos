@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 
 import { CAPITULOS } from '../../../../core/data/capitulos';
-import { CANAL_YOUTUBE, MATERIALES } from '../../../../core/data/materiales';
+import { CANAL_YOUTUBE, MATERIALES, Material } from '../../../../core/data/materiales';
 import { Auth } from '../../../../core/services/auth/auth';
 import { NotificacionesService } from '../../../../core/services/notificaciones/notificaciones.service';
 import { Solicitud, SolicitudesService } from '../../../../core/services/solicitudes/solicitudes.service';
@@ -29,7 +29,9 @@ export class Home {
 
   readonly capitulos = CAPITULOS;
   readonly disponibles = CAPITULOS.filter(c => c.disponible).length;
-  readonly materiales = MATERIALES;
+  /** PDF de ejercicios de cada subtema, leídos de Firestore */
+  private ejercicios = signal<Material[]>([]);
+  materiales = computed(() => [...MATERIALES, ...this.ejercicios()]);
   readonly canalYoutube = CANAL_YOUTUBE;
 
   esEstudiante = computed(() => this.auth.isLoggedIn() && !this.auth.isAdmin());
@@ -43,20 +45,23 @@ export class Home {
   verMateriales = signal(false);
 
   constructor() {
-    void this.contarSubtemas();
+    void this.leerCapitulos();
     effect(() => {
       const uid = this.esEstudiante() ? this.auth.currentUser()?.uid : null;
       if (uid) void this.cargarActividad(uid);
     });
   }
 
-  private async contarSubtemas() {
+  private async leerCapitulos() {
     const disponibles = CAPITULOS.filter(c => c.disponible);
     const datos = await Promise.all(disponibles.map(c =>
       this.capitulosService.obtenerCapitulo(c.id).catch(() => null)));
     const cuenta: Record<string, number> = {};
     datos.forEach((d, i) => { if (d?.subtemas?.length) cuenta[disponibles[i].id] = d.subtemas.length; });
     this.subtemas.set(cuenta);
+    this.ejercicios.set(datos.flatMap(d => d?.subtemas ?? [])
+      .filter(s => /^https?:\/\//.test(s.pdfUrl ?? ''))
+      .map(s => ({ tipo: 'ejercicios', alcance: s.numero, titulo: `Ejercicios propuestos ${s.numero}`, url: s.pdfUrl })));
   }
 
   private async cargarActividad(uid: string) {

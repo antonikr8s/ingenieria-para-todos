@@ -40,7 +40,7 @@
 
   <div class="mb-6 flex items-start gap-3 rounded-xl border border-stone-200 bg-stone-100 px-4 py-3 text-sm text-stone-700">
     <span class="mt-0.5 text-stone-500"><app-icono nombre="info" [tam]="18" /></span>
-    <span>Solo lectura. El contenido está en Firestore (<code class="text-[13px]">capitulos/N</code>) y los PDF en <code class="text-[13px]">core/data/materiales.ts</code>. «Solo canal» significa que el subtema enlaza al canal y no a su video</span>
+    <span>Con «Editar» cambias el PDF, el video y la teoría de cada subtema, y se publica al guardar. «Solo canal» significa que el subtema enlaza al canal y no a su video</span>
   </div>
 
   <div class="grid gap-6">
@@ -108,8 +108,9 @@
                 @default { <span class="marca-no">—</span> }
                 }
               </td>
-              <td class="px-5 py-2.5 text-right">
-                <a class="btn-suave" [routerLink]="['/capitulo', c.info.id]">Vista previa</a>
+              <td class="whitespace-nowrap px-5 py-2.5 text-right">
+                <a class="btn-suave" [routerLink]="['/panel/contenido', c.info.id, s.numero]" [attr.aria-label]="'Editar ' + s.numero"><app-icono nombre="lapiz" [tam]="14" /> Editar</a>
+                <a class="btn-suave ml-1.5" [routerLink]="['/capitulo', c.info.id]">Vista previa</a>
               </td>
             </tr>
             }

@@ -7,6 +7,7 @@ import { map } from 'rxjs';
 import { CapitulosService, Capitulo, Subtema } from '../../../../core/services/capitulos/capitulos.service';
 import { Auth } from '../../../../core/services/auth/auth';
 import { CAPITULOS, ICONO_CAPITULO, INFO_SUBTEMAS } from '../../../../core/data/capitulos';
+import { HERRAMIENTA_DE_SUBTEMA } from '../../../../core/data/herramientas';
 import { CANAL_YOUTUBE, materialesDelCapitulo } from '../../../../core/data/materiales';
 import { MathRenderPipe } from '../../../../shared/pipes/math-render.pipe';
 import { Banner } from '../../../../shared/components/banner/banner';
@@ -101,15 +102,19 @@ export class CapituloPage {
     return 'subtema-' + numero.replace('.', '-');
   }
 
+  /** Herramienta de la calculadora que corresponde al subtema */
+  herramienta(numero: string) {
+    return HERRAMIENTA_DE_SUBTEMA[numero];
+  }
+
   infoSubtema(numero: string) {
     return INFO_SUBTEMAS[numero];
   }
 
-  /** Ejercicios propuestos del subtema: primero el PDF de Drive (materiales), si no el pdfUrl de Firestore */
+  /** Ejercicios propuestos del subtema: el enlace de Drive que el tutor pone en Contenido (pdfUrl) */
   ejercicios(subtema: Subtema): string | null {
-    const material = this.materiales().find(m => m.tipo === 'ejercicios' && m.alcance === subtema.numero);
-    if (material) return material.url;
-    return ENLACE.test(subtema.pdfUrl ?? '') ? subtema.pdfUrl : null;
+    const url = (subtema.pdfUrl ?? '').trim();
+    return ENLACE.test(url) ? url : null;
   }
 
   /** Solo un video propio del subtema: el enlace general del canal no cuenta (aún no hay videos grabados) */

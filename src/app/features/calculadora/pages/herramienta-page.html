@@ -1,0 +1,121 @@
+@if (info(); as h) {
+<div class="w-full min-w-0 px-4 py-6 sm:px-8 sm:py-8 xl:px-10">
+
+  <app-banner class="no-imprimir" [etiqueta]="'Calculadora · Capítulo ' + h.capitulo" [titulo]="h.titulo" [descripcion]="h.descripcion" [icono]="h.icono" [compacto]="true">
+    <ng-container acciones>
+      <a routerLink="/calculadora" class="btn-transparente"><app-icono nombre="atras" [tam]="16" /> Todas las herramientas</a>
+    </ng-container>
+    <app-ilustracion imagen [nombre]="ilustracion()" />
+  </app-banner>
+
+  <!-- Cambiar de herramienta: pestañas del capítulo y, en celular, un selector con todas -->
+  <nav class="no-imprimir mb-5 hidden flex-wrap gap-1.5 md:flex" aria-label="Herramientas del capítulo">
+    @for (x of hermanas(); track x.id) {
+    <a [routerLink]="['/calculadora', x.id]" class="rounded-lg border px-3.5 py-2 text-[13.5px] font-semibold transition-colors"
+      [class]="x.id === h.id ? 'border-[#0b1d47] bg-[#0b1d47] text-white' : 'border-stone-200 bg-stone-100 text-stone-700 hover:border-stone-300 hover:bg-stone-200'"
+      [attr.aria-current]="x.id === h.id ? 'page' : null">{{ x.titulo }}</a>
+    }
+  </nav>
+  <select class="campo no-imprimir mb-5 md:hidden" aria-label="Herramienta" (change)="irA($any($event.target).value)">
+    @for (g of grupos; track g.id) {
+    <optgroup [label]="'Capítulo ' + g.id">
+      @for (x of g.herramientas; track x.id) { <option [value]="x.id" [selected]="x.id === h.id">{{ x.titulo }}</option> }
+    </optgroup>
+    }
+  </select>
+
+  <!-- Datos -->
+  <form class="no-imprimir mb-7 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6" (submit)="$event.preventDefault(); resolver()">
+    <div class="mb-4 flex flex-wrap items-end gap-x-5 gap-y-3">
+      @for (o of listaOpciones(); track o.clave) {
+      <div class="max-w-full">
+        <label [for]="'op-' + o.clave" class="etiqueta-campo">{{ o.nombre }}</label>
+        <select [id]="'op-' + o.clave" class="campo !w-auto max-w-full !py-2" (change)="elegir(o.clave, $any($event.target).value)">
+          @for (v of o.valores; track v.valor) { <option [value]="v.valor" [selected]="v.valor === opciones()[o.clave]">{{ v.texto }}</option> }
+        </select>
+      </div>
+      }
+      @for (t of listaTamanos(); track t.clave) {
+      <div role="group" [attr.aria-label]="t.nombre">
+        <p class="etiqueta-campo">{{ t.nombre }}</p>
+        <div class="inline-flex items-center rounded-lg border border-stone-300">
+          <button type="button" class="boton-tamano" (click)="cambiarTamano(t, -1)" [disabled]="tamanos()[t.clave] <= t.min" [attr.aria-label]="'Menos: ' + t.nombre">−</button>
+          <output class="min-w-8 text-center font-semibold text-stone-900">{{ tamanos()[t.clave] }}</output>
+          <button type="button" class="boton-tamano" (click)="cambiarTamano(t, 1)" [disabled]="tamanos()[t.clave] >= t.max" [attr.aria-label]="'Más: ' + t.nombre">+</button>
+        </div>
+      </div>
+      }
+    </div>
+
+    <p class="mb-4 text-sm text-stone-600">{{ ayuda() }}. Acepta enteros, decimales y fracciones como 7/4; una casilla vacía vale 0</p>
+
+    <div class="flex flex-wrap gap-x-8 gap-y-5">
+      @for (e of entradas(); track e.clave) {
+      <app-entrada-matriz [entrada]="e" [valores]="valores()[e.clave] ?? []" [errores]="errores()" (cambio)="escribir(e.clave, $event)" (terminar)="resolver()" />
+      }
+    </div>
+
+    @if (mensaje()) { <p role="alert" class="mt-4 text-sm font-medium text-red-700">{{ mensaje() }}</p> }
+
+    <div class="mt-5 flex flex-wrap items-center gap-2.5 border-t border-stone-200 pt-4">
+      <button type="submit" class="inline-flex items-center gap-2 rounded-full border border-blue-600/70 bg-[#0b1d47] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#16307a]">
+        <app-icono nombre="calculadora" [tam]="16" /> Resolver
+      </button>
+      <button type="button" class="btn-suave px-4 py-2" (click)="limpiar()">Limpiar</button>
+      <span class="ml-0 mr-1 text-[13px] text-stone-500 sm:ml-4">Ejemplos:</span>
+      @for (e of motor().ejemplos; track e.nombre) {
+      <button type="button" class="btn-suave" (click)="cargarEjemplo(e)">{{ e.nombre }}</button>
+      }
+    </div>
+  </form>
+
+  @if (resultado(); as r) {
+  <div #zonaResultado class="scroll-mt-[90px]">
+    <!-- Respuesta -->
+    <section class="mb-7 rounded-2xl border p-4 sm:p-6" aria-live="polite"
+      [class]="r.tono === 'ok' ? 'border-green-200 bg-green-50 text-green-950' : 'border-orange-200 bg-orange-50 text-orange-950'">
+      <div class="mb-3 flex flex-wrap items-center gap-2.5">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white" [class]="r.tono === 'ok' ? 'bg-green-600' : 'bg-orange-500'">
+          <app-icono [nombre]="r.tono === 'ok' ? 'check' : 'info'" [tam]="18" />
+        </span>
+        <h2 class="min-w-0 flex-1 text-lg font-bold">{{ r.titulo }}</h2>
+        <button type="button" class="btn-suave no-imprimir" (click)="imprimir()"><app-icono nombre="imprimir" [tam]="14" /> Imprimir / Guardar PDF</button>
+      </div>
+      <div class="grid min-w-0 gap-2">
+        @for (l of r.respuesta; track $index) { <app-texto-math [texto]="l" class="min-w-0 py-0.5 leading-relaxed" /> }
+      </div>
+    </section>
+
+    <!-- Paso a paso -->
+    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <h2 class="flex items-center gap-2.5 text-xl font-bold text-[#0f1e3d]"><span class="h-6 w-1 rounded-full bg-blue-600"></span> Paso a paso</h2>
+      @if (sePuedeResumir()) {
+      <div class="no-imprimir inline-flex rounded-lg border border-stone-300 bg-white p-0.5" role="group" aria-label="Detalle de los pasos">
+        <button type="button" class="boton-detalle" [class.boton-detalle-activo]="detallado()" [attr.aria-pressed]="detallado()" (click)="detallado.set(true)">Cada operación</button>
+        <button type="button" class="boton-detalle" [class.boton-detalle-activo]="!detallado()" [attr.aria-pressed]="!detallado()" (click)="detallado.set(false)">Por columna</button>
+      </div>
+      }
+    </div>
+    <ol class="grid gap-3">
+      @for (p of pasos(); track $index) {
+      <li class="paso-calculo min-w-0 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+        <div class="flex items-start gap-3">
+          <b class="paso">{{ $index + 1 }}</b>
+          <div class="min-w-0 flex-1">
+            <h3 class="font-semibold leading-[26px] text-stone-900">{{ p.titulo }}</h3>
+            @for (t of p.texto ?? []; track $index) { <app-texto-math [texto]="t" class="mt-1 text-sm leading-relaxed text-stone-600" /> }
+          </div>
+        </div>
+        @if (p.operacion || p.latex) {
+        <div class="mt-3 flex min-w-0 flex-col items-center gap-x-10 gap-y-3 sm:flex-row sm:justify-center">
+          @if (p.operacion) { <app-texto-math [latex]="p.operacion" class="shrink-0 rounded-lg bg-blue-50 px-4 text-blue-950" /> }
+          @if (p.latex) { <app-texto-math [latex]="p.latex" class="min-w-0" /> }
+        </div>
+        }
+      </li>
+      }
+    </ol>
+  </div>
+  }
+</div>
+}

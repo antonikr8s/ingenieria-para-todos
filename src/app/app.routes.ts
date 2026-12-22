@@ -72,6 +72,22 @@ export const routes: Routes = [
     title: 'Contenido del curso | Ingeniería para Todos'
   },
   {
+    path: 'panel/contenido/:capitulo/:subtema',
+    loadComponent: () => import('./features/solicitudes/pages/editar-subtema-page').then(m => m.EditarSubtemaPage),
+    canActivate: [adminGuard],
+    canDeactivate: [(pagina: { puedeSalir(): boolean }) => pagina.puedeSalir()],
+    title: 'Editar contenido | Ingeniería para Todos'
+  },
+  {
+    path: 'calculadora',
+    loadComponent: () => import('./features/calculadora/pages/calculadora-page').then(m => m.CalculadoraPage),
+    title: 'Calculadora de matrices | Ingeniería para Todos'
+  },
+  {
+    path: 'calculadora/:id',
+    loadComponent: () => import('./features/calculadora/pages/herramienta-page').then(m => m.HerramientaPage)
+  },
+  {
     path: 'capitulo/:id',
     loadComponent: () => import('./features/home/pages/capitulo-page/capitulo-page').then(m => m.CapituloPage),
     title: 'Capítulo de Estudio | Ingeniería para Todos'

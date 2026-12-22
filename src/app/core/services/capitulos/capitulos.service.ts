@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Firestore, doc, getDoc } from '@angular/fire/firestore';
+import { Firestore, doc, getDoc, runTransaction } from '@angular/fire/firestore';
 
 export interface Subtema {
   numero: string;
@@ -31,5 +31,24 @@ export class CapitulosService {
     }
 
     return { id: snapshot.id, ...snapshot.data() } as Capitulo;
+  }
+
+  /**
+   * El tutor guarda un subtema. Lee el capítulo y lo escribe en la misma transacción para no
+   * pisar los demás subtemas; si este cambió desde que se abrió, lanza SUBTEMA_CAMBIADO.
+   */
+  async guardarSubtema(
+    capituloId: string, original: Subtema, cambios: Pick<Subtema, 'ejemplosTexto' | 'youtubeUrl' | 'pdfUrl'>,
+  ): Promise<Subtema> {
+    const ref = doc(this.firestore, 'capitulos', capituloId);
+    return runTransaction(this.firestore, async transaccion => {
+      const subtemas = [...(((await transaccion.get(ref)).data() as Capitulo | undefined)?.subtemas ?? [])];
+      const i = subtemas.findIndex(s => s.numero === original.numero);
+      const campos = ['ejemplosTexto', 'youtubeUrl', 'pdfUrl'] as const;
+      if (i < 0 || campos.some(c => (subtemas[i][c] ?? '') !== (original[c] ?? ''))) throw new Error('SUBTEMA_CAMBIADO');
+      subtemas[i] = { ...subtemas[i], ...cambios };
+      transaccion.update(ref, { subtemas });
+      return subtemas[i];
+    });
   }
 }
